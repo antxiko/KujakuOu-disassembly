@@ -1,0 +1,5 @@
+0x3900
+0x3903
+0x3906
+0x3DA8 # el gancho de error de disco (0x3DE0) apunta aqui
+0x3C22 # crea: no la llama nadie

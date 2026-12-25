@@ -1,0 +1,203 @@
+# Notas a mano de FILINT.COM
+B 0x3900 ===== El disco: que ficheros lleva cada etapa, y donde va cada uno =====
+L 0x3900 p_carga_etapa  Carga los ficheros de la etapa
+L 0x3903 p_graba  Graba la partida
+L 0x3906 p_lee_partida  Lee la partida
+L 0x3909 carga_etapa  Los de la lista de la etapa; al continuar una partida, tambien STDATA.COM
+C 0x3910 dos bytes por etapa
+C 0x3923 en la 3 ya va en su lista
+C 0x392B y en las dos ultimas no hace falta
+L 0x3936 carga_etapa_sale  Hecho
+L 0x3938 carga_lista  Los ficheros de la lista HL, de once en once bytes, hasta un FFh
+C 0x3943 bit 4: a la RAM
+C 0x394C el nombre, ocho letras
+C 0x3956 la direccion
+L 0x396C carga_lista_vram  A la VRAM: el mismo byte dice la mitad de los 128 KB (0 o 4)
+L 0x398C carga_lista_otro  El siguiente
+L 0x3994 carga_lista_fin  La etapa ya esta cargada
+L 0x39A1 borra_nombre  Ocho espacios en el nombre
+L 0x39B3 graba_partida  SVDATA.COM: 128 bytes desde FASE
+L 0x39C2 lee_partida  Lo contrario
+D 0x39D8 0x39E4 f_svdata  "SVDATA.COM", como lo quiere el BDOS
+D 0x39E4 0x39F0 f_nombre  El nombre del fichero que toca
+D 0x39F0 0x39F8 f_espacios  Ocho espacios
+D 0x39F8 0x3A0E t_etapas  La lista de cada etapa
+F 0x39F8 w1
+D 0x3A0E 0x3BFE listas  Las once listas y la de STDATA.COM: destino, nombre y direccion
+L 0x3BFE abre  Abre el fichero (BDOS 0Fh)
+L 0x3C12 a_cero  Desde el principio, en bloques de 256
+C 0x3C1B A vale 0 aqui
+L 0x3C22 crea  Copia de la de COMMAND.COM. No la llama nadie: la que se usa es crea_si_puede
+L 0x3C34 crea_borra  Borra otro
+L 0x3C40 crea_ya  Crea
+L 0x3C4E prepara_fcb  Copia el nombre al FCB de 0x005C
+L 0x3C5E zona_disco  A donde lee el disco (BDOS 1Ah)
+L 0x3C6B carga_ram  Lee el fichero HL en DE
+D 0x3C84 0x3C87 hueco  Tres ceros
+L 0x3C87 cierra  Cierra el fichero, sin perder el resultado
+L 0x3C93 carga_vram  Lee el fichero HL en la VRAM, de 1 KB en 1 KB
+L 0x3CA3 carga_vram_trozo  Un trozo mas
+L 0x3CC5 carga_vram_fin  Se acabo?
+L 0x3CCB sale  Cierra. Aqui ya no se escribe ningun mensaje: tampoco si el fichero no esta
+L 0x3CCE leido  A cerrar
+D 0x3CD0 0x3CD4 saltos_viejos  Dos `jr` a cerrar, donde estaban los otros mensajes
+D 0x3CD4 0x3D0E mensajes_viejos  "File Not Find", "File Read End", "File Write Error" y "File Written": ya no los escribe nadie
+L 0x3D0E graba  Graba 128 bytes de DE en el fichero HL
+C 0x3D16 A = 0 si el disco deja
+L 0x3D31 graba_mal  1: protegido
+L 0x3D34 a_vram  BC bytes de HL a la VRAM en DE
+L 0x3D3C a_vram_byte  Uno mas
+L 0x3D4C direccion_vram  Prepara la direccion HL de la VRAM
+L 0x3D80 registro_bios  BIOS WRTVDP
+L 0x3D8B bdos_con_red  Llama al BDOS con un gancho para los errores de disco (0xF323), para no quedarse en "Write protect"
+C 0x3D9E la pila, para volver desde el error
+C 0x3DA6 sin error
+L 0x3DA8 bdos_error  Aqui llega el BDOS con un error de disco: repone la pila y apunta cual
+L 0x3DB0 bdos_con_red_sale  Repone el gancho
+L 0x3DB9 crea_si_puede  Borra la partida anterior con el gancho puesto; si falla, no crea
+L 0x3DDC crea_no  Hay error
+D 0x3DE0 0x3DE2 gancho_disco  La direccion 0x3DA8, para 0xF323
+D 0x3DE2 0x3DE4 pila_guardada  La pila
+D 0x3DE4 0x3DE6 gancho_viejo  El gancho que habia
+D 0x3DE6 0x3DE7 error_disco  El error
+# --- lo de aqui abajo lo escribe tools/anota.py: no tocar a mano ---
+C 0x3909 que nadie toque el VDP mientras tanto
+C 0x390A ETAPA
+C 0x390E el numero, en 16 bits
+C 0x3911 La lista de cada etapa
+C 0x3914 la entrada que toca
+C 0x3918 la direccion de la tabla
+C 0x3919 Los ficheros de la lista HL, de once en once bytes, hasta un FFh
+C 0x391C CONTINUAR: se ha elegido la partida guardada
+C 0x391F es cero?
+C 0x3933 Los ficheros de la lista HL, de once en once bytes, hasta un FFh
+C 0x3936 ya se puede interrumpir
+C 0x393E Ocho espacios en el nombre
+C 0x394F la copia
+C 0x3959 0, para PAGINA
+C 0x395B PAGINA: la mitad de la VRAM
+C 0x395E 64, para 40h
+C 0x3960 40h: para escribir
+C 0x3963 el fichero: El nombre del fichero que toca
+C 0x3966 Lee el fichero HL en DE
+C 0x396C PAGINA: la mitad de la VRAM
+C 0x396F 64, para 40h
+C 0x3971 40h: para escribir
+C 0x397C la copia
+C 0x397F a donde
+C 0x3982 la entrada que toca
+C 0x3986 el fichero: El nombre del fichero que toca
+C 0x3989 Lee el fichero HL en la VRAM, de 1 KB en 1 KB
+C 0x3994 1, para CARGADA
+C 0x3996 CARGADA: la etapa esta en memoria
+C 0x3999 EN_MARCHA, a cero
+C 0x399A EN_MARCHA: la etapa ya ha empezado
+C 0x399D sin uso conocido
+C 0x39A4 Ocho espacios
+C 0x39AD la copia
+C 0x39B3 que nadie toque el VDP mientras tanto
+C 0x39B4 el fichero: "SVDATA
+C 0x39B7 de donde
+C 0x39BA cuantos bytes 128
+C 0x39BD Graba 128 bytes de DE en el fichero HL
+C 0x39C0 ya se puede interrumpir
+C 0x39C2 que nadie toque el VDP mientras tanto
+C 0x39C3 0, para PAGINA
+C 0x39C5 PAGINA: la mitad de la VRAM
+C 0x39C8 64, para 40h
+C 0x39CA 40h: para escribir
+C 0x39CD el fichero: "SVDATA
+C 0x39D0 a donde
+C 0x39D3 Lee el fichero HL en DE
+C 0x39D6 ya se puede interrumpir
+C 0x3C01 Copia el nombre al FCB de 0x005C
+C 0x3C04 el FCB
+C 0x3C07 la funcion del BDOS
+C 0x3C09 BDOS: abre
+C 0x3C0C que nadie toque el VDP mientras tanto
+C 0x3C12 para FCB
+C 0x3C15 FCB: tamanio del registro
+C 0x3C18 para FCB
+C 0x3C1E FCB: registro directo, lo alto
+C 0x3C25 Copia el nombre al FCB de 0x005C
+C 0x3C28 el FCB
+C 0x3C2B la funcion del BDOS
+C 0x3C2D BDOS: busca el primero
+C 0x3C30 que nadie toque el VDP mientras tanto
+C 0x3C34 el FCB
+C 0x3C37 la funcion del BDOS
+C 0x3C39 BDOS: borra
+C 0x3C3C que nadie toque el VDP mientras tanto
+C 0x3C40 el FCB
+C 0x3C43 la funcion del BDOS
+C 0x3C45 BDOS: crea
+C 0x3C48 que nadie toque el VDP mientras tanto
+C 0x3C4E el FCB
+C 0x3C54 la copia
+C 0x3C56 FCB, a cero
+C 0x3C57 FCB: registro
+C 0x3C5A FCB: bloque
+C 0x3C61 la funcion del BDOS
+C 0x3C63 BDOS: a donde lee
+C 0x3C66 que nadie toque el VDP mientras tanto
+C 0x3C6B Abre el fichero
+C 0x3C70 Desde el principio, en bloques de 256
+C 0x3C73 A donde lee el disco
+C 0x3C76 el FCB
+C 0x3C7C la funcion del BDOS
+C 0x3C7E BDOS: lee bloques
+C 0x3C81 que nadie toque el VDP mientras tanto
+C 0x3C88 el FCB
+C 0x3C8B la funcion del BDOS
+C 0x3C8D BDOS: cierra
+C 0x3C90 que nadie toque el VDP mientras tanto
+C 0x3C93 Abre el fichero
+C 0x3C98 Desde el principio, en bloques de 256
+C 0x3C9C 1 KB por donde pasa lo que va a la VRAM
+C 0x3C9F A donde lee el disco
+C 0x3CA4 el FCB
+C 0x3CAA la funcion del BDOS
+C 0x3CAC BDOS: lee bloques
+C 0x3CAF que nadie toque el VDP mientras tanto
+C 0x3CB9 de donde
+C 0x3CBE BC bytes de HL a la VRAM en DE
+C 0x3D0F la zona del disco
+C 0x3D12 A donde lee el disco
+C 0x3D1C la zona del disco
+C 0x3D1F la zona del disco
+C 0x3D22 la copia
+C 0x3D24 el FCB
+C 0x3D27 la funcion del BDOS
+C 0x3D29 BDOS: graba
+C 0x3D2C que nadie toque el VDP mientras tanto
+C 0x3D37 Prepara la direccion HL de la VRAM
+C 0x3D3D puerto de datos del VDP
+C 0x3D5A el valor
+C 0x3D5B PAGINA: la mitad de la VRAM
+C 0x3D5F el valor
+C 0x3D60 el registro del VDP 14
+C 0x3D62 BIOS WRTVDP
+C 0x3D68 puerto de direccion y registros
+C 0x3D75 puerto de direccion y registros
+C 0x3D79 40h: para escribir
+C 0x3D84 la ranura de la BIOS, en la mitad alta de IY
+C 0x3D88 BIOS CALSLT: llama a una rutina de otra ranura
+C 0x3D8C gancho de errores de disco del BDOS
+C 0x3D8F El gancho que habia
+C 0x3D92 La direccion 0x3DA8, para 0xF323
+C 0x3D95 gancho de errores de disco del BDOS
+C 0x3D98 El error
+C 0x3DA5 que nadie toque el VDP mientras tanto
+C 0x3DA8 La pila
+C 0x3DAD El error
+C 0x3DB1 El gancho que habia
+C 0x3DB4 gancho de errores de disco del BDOS
+C 0x3DBC Copia el nombre al FCB de 0x005C
+C 0x3DBF el FCB
+C 0x3DC4 Llama al BDOS con un gancho para los errores de disco
+C 0x3DC7 El error
+C 0x3DCA es cero?
+C 0x3DCE el FCB
+C 0x3DD1 la funcion del BDOS
+C 0x3DD3 BDOS: crea
+C 0x3DD6 que nadie toque el VDP mientras tanto

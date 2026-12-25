@@ -1,0 +1,30 @@
+0x4000  # tabla de saltos
+0x4003  # tabla de saltos
+0x4006  # tabla de saltos
+0x4009  # tabla de saltos
+0x400C  # tabla de saltos
+0x400F  # tabla de saltos
+0x4012  # tabla de saltos
+0x4015  # tabla de saltos
+0x4018  # tabla de saltos
+0x401B  # tabla de saltos
+0x401E  # tabla de saltos
+0x4021  # tabla de saltos
+0x4024  # tabla de saltos
+0x4027  # tabla de saltos
+0x4080
+0x40AF # interrupcion (457x la engancha)
+0x415E # se copia a FD9F
+0x6AA6 # COMMAND
+!tabla 0x518D 93  # las 93 ordenes del guion (5173 lee el numero y salta)
+!tabla 0x4CE7 16  # ordenes F0-FF de la musica (4CD5)
+!tabla 0x4338 3   # 432B
+0x443F # suelta: nadie la llama
+0x4478 # suelta: desengancha la interrupcion
+0x44D5 # suelta
+0x45A8 # suelta
+0x45B1
+0x45C0 # suelta
+0x675A
+0x4814 # suelta
+0x45B2 # suelta

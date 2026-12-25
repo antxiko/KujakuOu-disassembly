@@ -1,0 +1,62 @@
+# Notas a mano de FILINT.COM
+B 0x3900 ===== El disco: que ficheros lleva cada etapa, y donde va cada uno =====
+L 0x3900 p_carga_etapa  Carga los ficheros de la etapa
+L 0x3903 p_graba  Graba la partida
+L 0x3906 p_lee_partida  Lee la partida
+L 0x3909 carga_etapa  Los de la lista de la etapa; al continuar una partida, tambien STDATA.COM
+C 0x3910 dos bytes por etapa
+C 0x3923 en la 3 ya va en su lista
+C 0x392B y en las dos ultimas no hace falta
+L 0x3936 carga_etapa_sale  Hecho
+L 0x3938 carga_lista  Los ficheros de la lista HL, de once en once bytes, hasta un FFh
+C 0x3943 bit 4: a la RAM
+C 0x394C el nombre, ocho letras
+C 0x3956 la direccion
+L 0x396C carga_lista_vram  A la VRAM: el mismo byte dice la mitad de los 128 KB (0 o 4)
+L 0x398C carga_lista_otro  El siguiente
+L 0x3994 carga_lista_fin  La etapa ya esta cargada
+L 0x39A1 borra_nombre  Ocho espacios en el nombre
+L 0x39B3 graba_partida  SVDATA.COM: 128 bytes desde FASE
+L 0x39C2 lee_partida  Lo contrario
+D 0x39D8 0x39E4 f_svdata  "SVDATA.COM", como lo quiere el BDOS
+D 0x39E4 0x39F0 f_nombre  El nombre del fichero que toca
+D 0x39F0 0x39F8 f_espacios  Ocho espacios
+D 0x39F8 0x3A0E t_etapas  La lista de cada etapa
+F 0x39F8 w1
+D 0x3A0E 0x3BFE listas  Las once listas y la de STDATA.COM: destino, nombre y direccion
+L 0x3BFE abre  Abre el fichero (BDOS 0Fh)
+L 0x3C12 a_cero  Desde el principio, en bloques de 256
+C 0x3C1B A vale 0 aqui
+L 0x3C22 crea  Copia de la de COMMAND.COM. No la llama nadie: la que se usa es crea_si_puede
+L 0x3C34 crea_borra  Borra otro
+L 0x3C40 crea_ya  Crea
+L 0x3C4E prepara_fcb  Copia el nombre al FCB de 0x005C
+L 0x3C5E zona_disco  A donde lee el disco (BDOS 1Ah)
+L 0x3C6B carga_ram  Lee el fichero HL en DE
+D 0x3C84 0x3C87 hueco  Tres ceros
+L 0x3C87 cierra  Cierra el fichero, sin perder el resultado
+L 0x3C93 carga_vram  Lee el fichero HL en la VRAM, de 1 KB en 1 KB
+L 0x3CA3 carga_vram_trozo  Un trozo mas
+L 0x3CC5 carga_vram_fin  Se acabo?
+L 0x3CCB sale  Cierra. Aqui ya no se escribe ningun mensaje: tampoco si el fichero no esta
+L 0x3CCE leido  A cerrar
+D 0x3CD0 0x3CD4 saltos_viejos  Dos `jr` a cerrar, donde estaban los otros mensajes
+D 0x3CD4 0x3D0E mensajes_viejos  "File Not Find", "File Read End", "File Write Error" y "File Written": ya no los escribe nadie
+L 0x3D0E graba  Graba 128 bytes de DE en el fichero HL
+C 0x3D16 A = 0 si el disco deja
+L 0x3D31 graba_mal  1: protegido
+L 0x3D34 a_vram  BC bytes de HL a la VRAM en DE
+L 0x3D3C a_vram_byte  Uno mas
+L 0x3D4C direccion_vram  Prepara la direccion HL de la VRAM
+L 0x3D80 registro_bios  BIOS WRTVDP
+L 0x3D8B bdos_con_red  Llama al BDOS con un gancho para los errores de disco (0xF323), para no quedarse en "Write protect"
+C 0x3D9E la pila, para volver desde el error
+C 0x3DA6 sin error
+L 0x3DA8 bdos_error  Aqui llega el BDOS con un error de disco: repone la pila y apunta cual
+L 0x3DB0 bdos_con_red_sale  Repone el gancho
+L 0x3DB9 crea_si_puede  Borra la partida anterior con el gancho puesto; si falla, no crea
+L 0x3DDC crea_no  Hay error
+D 0x3DE0 0x3DE2 gancho_disco  La direccion 0x3DA8, para 0xF323
+D 0x3DE2 0x3DE4 pila_guardada  La pila
+D 0x3DE4 0x3DE6 gancho_viejo  El gancho que habia
+D 0x3DE6 0x3DE7 error_disco  El error

@@ -1,0 +1,135 @@
+# Notas a mano de COMMAND.COM
+B 0x0100 ===== El arranque: MSX-DOS carga este fichero en vez de su interprete de ordenes =====
+L 0x0100 empieza  Carga el programa principal y salta a el
+C 0x0106 la pila, debajo del BDOS
+C 0x010A BIOS DISSCR: con la pantalla apagada
+C 0x0118 MAIN.COM, a 0x4000
+C 0x0121 FILINT.COM, a 0x3900
+C 0x012A la mitad alta de la VRAM
+C 0x012F escribir
+C 0x0134 BSDATA.COM, a 0x1C000 de la VRAM: las letras y el retrato
+C 0x013D MAIN.COM, por la comprobacion del disco
+D 0x0140 0x014C f_main  "MAIN.COM", como lo quiere el BDOS: unidad, nombre y extension
+D 0x014C 0x0158 f_filint  "FILINT.COM"
+D 0x0158 0x0164 f_bsdata  "BSDATA.COM"
+L 0x0164 puertos  En que puertos esta el VDP, para leer y para escribir (0x0006 y 0x0007 de la BIOS)
+C 0x0164 la ranura de la BIOS
+C 0x0172 RDSLT
+C 0x0175 de lectura: datos...
+C 0x0179 ...y estado
+C 0x018D de escritura: datos...
+C 0x0191 ...direccion y registros...
+C 0x0195 ...paleta...
+C 0x0199 ...y registros seguidos
+L 0x019D abre  Abre el fichero HL (BDOS 0Fh)
+L 0x01B0 a_cero  Bloques de 256 bytes, desde el principio del fichero
+C 0x01B3 tamanio del registro del FCB
+C 0x01B9 A vale 0 aqui: el fichero, desde el principio
+L 0x01C0 crea  Borra los que haya con ese nombre y crea el fichero (BDOS 11h, 13h y 16h). Solo la usa graba, que no llama nadie
+L 0x01D0 crea_borra  Borra otro
+L 0x01DA crea_ya  Crea
+L 0x01E7 prepara_fcb  Copia el nombre al FCB de 0x005C
+L 0x01F7 zona_disco  A donde lee el disco (BDOS 1Ah)
+L 0x0203 carga_ram  Lee el fichero HL en DE
+C 0x0211 hasta 255 bloques: el fichero entero
+C 0x0214 lectura por bloques
+D 0x021B 0x021E hueco  Tres ceros
+L 0x021E cierra  Cierra el fichero (BDOS 10h)
+L 0x0226 carga_vram  Lee el fichero HL en la VRAM, en DE, de 1 KB en 1 KB
+C 0x022F por 0xCF00
+L 0x0236 carga_vram_trozo  Un trozo mas
+C 0x023A cuatro bloques de 256
+C 0x0243 en L, los que ha leido
+L 0x0257 carga_vram_fin  Se acabo el fichero?
+L 0x025D no_esta  "File Not Find"
+L 0x0260 dice_y_cierra  Escribe el mensaje DE y cierra. Asi acaban tambien las cargas buenas
+L 0x0268 leido  "File Read End"
+L 0x026D mal_grabado  "File Write Error"
+L 0x0272 grabado  "File Written"
+D 0x0277 0x0285 t_no_esta  Mensaje
+D 0x0285 0x0293 t_leido  Mensaje
+D 0x0293 0x02A4 t_mal  Mensaje
+D 0x02A4 0x02B1 t_grabado  Mensaje
+L 0x02B1 graba  Graba BC bytes de HL en el fichero, de 128 en 128. No la llama nadie: la que se usa es la de FILINT.COM
+L 0x02BF graba_trozo  Un trozo mas
+L 0x02E9 a_vram  BC bytes de HL a la VRAM en DE
+L 0x02F6 a_vram_byte  Uno mas
+L 0x0306 direccion_vram  Prepara la direccion HL de la VRAM
+C 0x031C los bits de arriba, al registro 14
+L 0x0334 registro  Registro C del VDP = B, por el puerto apuntado
+D 0x0346 0x0380 variables  Mitad de la VRAM, leer o escribir y los seis puertos; detras, ceros y un trozo repetido del final de una version anterior de este fichero
+# --- lo de aqui abajo lo escribe tools/anota.py: no tocar a mano ---
+C 0x0103 que nadie toque el VDP mientras tanto
+C 0x010E la ranura de la BIOS, en la mitad alta de IY
+C 0x0112 BIOS CALSLT: llama a una rutina de otra ranura
+C 0x0115 En que puertos esta el VDP, para leer
+C 0x011B a donde
+C 0x011E Lee el fichero HL en DE
+C 0x0124 a donde
+C 0x0127 Lee el fichero HL en DE
+C 0x012C Mitad de la VRAM, leer o escribir
+C 0x0137 a donde
+C 0x013A Lee el fichero HL en la VRAM, en DE, de 1 KB en 1 KB
+C 0x016E la ranura de la BIOS, en la mitad alta de IY
+C 0x017C EXPTBL: la ranura de la BIOS
+C 0x0186 la ranura de la BIOS, en la mitad alta de IY
+C 0x018A BIOS CALSLT: llama a una rutina de otra ranura
+C 0x01A0 Copia el nombre al FCB de 0x005C
+C 0x01A3 el FCB
+C 0x01A6 la funcion del BDOS
+C 0x01A8 BDOS: abre
+C 0x01B0 para FCB
+C 0x01B6 para FCB
+C 0x01BC FCB: registro directo, lo alto
+C 0x01C3 Copia el nombre al FCB de 0x005C
+C 0x01C6 el FCB
+C 0x01C9 la funcion del BDOS
+C 0x01CB BDOS: busca el primero
+C 0x01D0 el FCB
+C 0x01D3 la funcion del BDOS
+C 0x01D5 BDOS: borra
+C 0x01DA el FCB
+C 0x01DD la funcion del BDOS
+C 0x01DF BDOS: crea
+C 0x01E7 el FCB
+C 0x01ED la copia
+C 0x01EF FCB, a cero
+C 0x01F0 FCB: registro
+C 0x01F3 FCB: bloque
+C 0x01FA la funcion del BDOS
+C 0x01FC BDOS: a donde lee
+C 0x0203 Abre el fichero HL
+C 0x0208 Bloques de 256 bytes, desde el principio del fichero
+C 0x020B A donde lee el disco
+C 0x020E el FCB
+C 0x0216 BDOS: lee bloques
+C 0x021E el FCB
+C 0x0221 la funcion del BDOS
+C 0x0223 BDOS: cierra
+C 0x0226 Abre el fichero HL
+C 0x022B Bloques de 256 bytes, desde el principio del fichero
+C 0x0232 A donde lee el disco
+C 0x0237 el FCB
+C 0x023D la funcion del BDOS
+C 0x023F BDOS: lee bloques
+C 0x024B de donde
+C 0x0250 BC bytes de HL a la VRAM en DE
+C 0x025D Mensaje
+C 0x0260 la funcion del BDOS
+C 0x0262 BDOS: escribe un texto
+C 0x0268 Mensaje
+C 0x026D Mensaje
+C 0x0272 Mensaje
+C 0x02B2 la zona del disco
+C 0x02B5 A donde lee el disco
+C 0x02B9 Borra los que haya con ese nombre
+C 0x02C1 la zona del disco
+C 0x02C4 la zona del disco
+C 0x02C7 la copia
+C 0x02C9 el FCB
+C 0x02CC la funcion del BDOS
+C 0x02CE BDOS: graba
+C 0x02D6 la zona del disco
+C 0x02D9 la entrada que toca
+C 0x02F1 Prepara la direccion HL de la VRAM
+C 0x0315 Mitad de la VRAM, leer o escribir

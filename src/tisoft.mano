@@ -1,0 +1,81 @@
+# Notas a mano de TISOFT.COM
+B 0x1000 ===== El titulo =====
+L 0x1000 titulo  Un turno del titulo
+L 0x1017 titulo_turno  Si se aprieta el boton antes de tiempo, salta la presentacion
+C 0x1017 las letras, de la tanda 4
+L 0x1026 titulo_paso  Descuenta la espera, o da el paso que toca
+L 0x1032 titulo_salta  Por la tabla
+D 0x1042 0x105E t_pasos  Los catorce pasos
+L 0x105E t_acaba  Paso 13: a la etapa 1
+L 0x1078 t_empieza  Paso 0: el templo de noche
+L 0x109D t_rayo_1  Paso 1: el primer rayo, con su ruido
+L 0x10B3 t_rayo_1_espera  Paso 2: hasta que acabe
+L 0x10B9 t_oscuro  Otra vez de noche; 200 cuadros
+L 0x10C7 t_rayo_2  Paso 3: el segundo
+L 0x10DD t_rayo_2_espera  Paso 4
+L 0x10E6 t_arde  Paso 5: el templo en llamas
+L 0x1100 t_llamas  Paso 6: veinte dibujos de las llamas, uno cada cinco cuadros
+D 0x1120 0x1140 t_llamas_orden  En que orden salen los tres dibujos
+L 0x1140 llama_1  El primero
+L 0x1147 llama_2  El segundo
+L 0x114E llama_3  El tercero
+L 0x1155 llamas_fin  Ya estan los veinte
+L 0x1159 t_letrero  Paso 7: el nombre, "PUSH START" y los derechos; la musica 0
+L 0x1179 t_boton  Paso 8: espera el boton
+L 0x1181 t_boton_ya  Siguiente
+L 0x1185 t_velocidad  Paso 9: "Velocidad de los mensajes: Normal / Rapido"
+L 0x11A3 t_velocidad_elige  Paso 10: elige, y mira si se hace el truco de las teclas
+L 0x11B1 t_velocidad_ya  DEPRISA vale 0 con "Normal" y FFh con "Rapido"
+L 0x11C4 t_partida  Paso 11: "Empezar / Continuar"
+L 0x11D7 t_partida_elige  Paso 12: elige
+L 0x11E2 t_partida_ya  1: continuar
+L 0x11F1 salta_presentacion  Con el boton, al letrero
+L 0x121E borra_letreros  Las tres lineas de abajo, con la hierba
+L 0x1230 borra_letreros_sale  Hecho
+L 0x1231 mueve_flecha  Arriba o abajo: cambia entre las dos
+L 0x123A mueve_flecha_ya  La cambia
+L 0x1242 pinta_flecha  La flecha, en la que toca
+L 0x125A pinta_flecha_abajo  En la de abajo
+L 0x126B paleta  Una de las cinco paletas
+D 0x1278 0x1282 t_paletas  Sus rutinas
+L 0x1282 paleta_noche  La noche, entera
+L 0x1290 paleta_rayo_1  Colores 11 a 13
+L 0x129E paleta_rayo_2  Colores 8 a 10
+L 0x12AC paleta_llamas  Colores 8 a 13
+L 0x12BA paleta_letras  Colores 2 y 3
+L 0x12C8 paleta_pon  Al VDP
+D 0x12CF 0x12FF p_noche  Dieciseis colores a tres bytes
+D 0x12FF 0x1308 p_rayo  Tres colores
+D 0x1308 0x131A p_llamas  Seis
+D 0x131A 0x1320 p_letras  Dos
+L 0x1320 pinta_rectangulo  Un rectangulo de casillas: ancho, alto, sitio y los numeros
+L 0x1329 pinta_rectangulo_fila  Una fila mas
+L 0x1342 siguiente_paso  El paso que viene, sin espera
+L 0x134D siguiente_paso_ya  Lo apunta
+L 0x1352 pinta_fondo  La pantalla: 32 x 27 casillas
+L 0x1364 pinta_fondo_fila  Una fila mas
+L 0x1366 pinta_fondo_casilla  Una casilla mas
+D 0x139D 0x16FD m_templo  El templo, el camino y el bosque: 27 filas de 32 casillas
+F 0x139D 32
+D 0x16FD 0x176D r_llamas_1  Las llamas, primer dibujo: 12 x 9
+D 0x176D 0x1795 r_llamas_2  El segundo: 6 x 6
+D 0x1795 0x17BD r_llamas_3  El tercero: 6 x 6
+D 0x17BD 0x18C1 r_kujakuou  "Kujaku Ou", con sus tres circulos: 32 x 8
+F 0x17BD 4,32
+D 0x18C1 0x18CF r_hierba_1  La hierba de debajo de "PUSH START"
+D 0x18CF 0x18E9 r_hierba_2  La de la linea de los derechos
+D 0x18E9 0x190B r_hierba_3  La de la ultima
+D 0x190B 0x1919 r_push_start  "PUSH START"
+D 0x1919 0x1932 r_derechos  "(c) Ogino Makoto - Shueisha 1988"
+D 0x1932 0x1954 r_presenta  "PRESENTED BY PONY CANYON INC."
+D 0x1954 0x1962 r_velocidad  "Messeji supido"
+D 0x1962 0x196A r_normal  "Futsu" (normal), con la flecha
+D 0x196A 0x1972 r_rapido  "Hayai" (rapido)
+D 0x1972 0x197B r_empezar  "Hajimete" (la primera vez), con la flecha
+D 0x197B 0x1983 r_continuar  "Tsuzuki" (continuar)
+B 0x1983 ===== El truco: tres combinaciones de teclas seguidas en la eleccion de la velocidad llevan al final del juego =====
+L 0x1983 truco  Espera la primera, la segunda o la tercera
+C 0x1991 41h: F1 y arriba, a la vez
+L 0x199A truco_2  2Fh: GRAPH y las cuatro flechas, a la vez
+L 0x19A6 truco_3  62h: F1, GRAPH y abajo, a la vez
+C 0x19AC la etapa 10: el final

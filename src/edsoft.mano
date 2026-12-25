@@ -1,0 +1,30 @@
+# Notas a mano de EDSOFT.COM
+B 0x0400 ===== El final: el epilogo y los nombres, que suben despacio =====
+L 0x0400 final  Un turno
+L 0x0414 final_turno  Los siguientes
+L 0x0418 final_paso  Prepara, o sube
+C 0x0418 las letras, de la tanda 4
+D 0x0433 0x0437 t_pasos  Los dos pasos
+L 0x0437 f_empieza  Borra, paleta y el principio de MJDATA.COM (0x2900)
+L 0x0441 f_empieza_uno  Una variable mas a cero
+L 0x0463 f_sube  Una fila nueva si toca, y la linea que toca
+L 0x046A desplaza  R#23: una linea mas, cada tantos cuadros como diga VELOCIDAD
+L 0x048A desplaza_fila  Cada ocho lineas, una fila nueva por abajo
+L 0x04CC siguiente_fila  Prepara las 22 casillas de la fila
+L 0x04D3 siguiente_fila_borra  La borra
+L 0x04DD siguiente_fila_letra  Un codigo mas
+C 0x04E2 FFh: se acabo; la pantalla se queda asi
+L 0x04E8 e_fin_de_fila  FEh: fin de la fila
+L 0x04F1 e_velocidad  FDh n: cuadros por linea
+L 0x04FD e_hueco  7Eh: cuatro espacios
+L 0x0508 e_alfabeto  7Ch: cambia de alfabeto
+L 0x0517 e_musica  FCh n: musica n
+L 0x0529 e_letra  Una letra
+L 0x0539 paleta  La paleta de las letras
+D 0x0540 0x0570 p_final  Dieciseis colores a tres bytes
+L 0x0570 letra_a_casilla  Que casilla es la letra A, en el alfabeto que toque
+L 0x0583 letra_a_casilla_ya  Por la tabla
+D 0x058B 0x068B t_letras  Que casilla es cada letra
+L 0x068B borra  32 filas vacias
+L 0x0690 borra_fila  Una mas
+D 0x06A3 0x06C7 t_vacia  Una fila vacia y cuatro ceros

@@ -1,0 +1,1014 @@
+# Notas a mano de M8SOFT.COM
+B 0x1000 ===== La batalla final: las ocho cabezas de Orochi contra el Taikun =====
+L 0x1000 batalla  Un turno: la batalla, los textos y los menus
+L 0x100A turno_batalla  Mueve el dado y, la primera vez, lo prepara todo
+C 0x100A el dado: se le suma el registro R en cada cuadro
+C 0x1017 ya esta en marcha?
+L 0x102B turno_batalla_sigue  Los turnos siguientes
+L 0x102F paso_batalla  Un paso de la batalla; IY apunta a la ficha (0xCD52)
+C 0x1042 las letras de aqui son de la tanda 5
+C 0x104A si toca elegir ordenes, manda la otra tarea
+D 0x105E 0x1078 t_pasos  Los trece pasos
+L 0x1078 b_empieza  Paso 0: los sprites, la pantalla, la musica y las fuerzas de cada uno
+C 0x1086 los dibujos de los sprites
+C 0x1092 ocho cabezas, cuatro bytes cada una
+L 0x1094 b_empieza_cabeza  Una mas: despierta, con la orden 0
+L 0x10AC b_empieza_ficha  La ficha de la batalla, a cero
+C 0x10B0 la musica 3
+C 0x10C5 la vida de Kujaku, mas 50
+C 0x10D2 la del Taikun: 400
+C 0x10D8 a elegir ordenes
+L 0x10E1 esconde  Los 32 sprites, fuera
+L 0x10E9 esconde_uno  Uno mas
+L 0x10EF b_turnos  Paso 1: sortea en que orden actuan
+C 0x10F2 uno de cuatro
+L 0x1100 b_siguiente  Paso 2: quien va ahora
+C 0x1119 diez turnos por ronda
+D 0x112E 0x1156 t_turnos  Cuatro ordenes de diez turnos: de 0 a 7, las cabezas; el 8 es el Taikun, que actua dos veces por ronda
+L 0x1156 b_que_dice  Paso 3: el mensaje de lo que hace
+C 0x115D el Taikun: uno de sus cuatro ataques
+L 0x116C b_que_dice_cabeza  Una cabeza: su orden
+C 0x1172 inmovilizada?
+L 0x117E b_que_dice_quieta  Un turno menos quieta; al llegar a cero, recobra las fuerzas
+L 0x118B b_que_dice_ya  A escribirlo
+L 0x1194 b_escribe  Paso 4: espera a que se escriba
+L 0x11A5 b_empieza_golpe  Paso 5: el dibujo y el ruido del ataque
+L 0x11C5 b_empieza_golpe_ya  Al siguiente paso
+L 0x11CA b_fuego  Llamas: parpadea el color de fondo, ruido 3
+L 0x11DE b_rayo  Rayo: ruido 1
+L 0x11F2 b_embiste  Embestida: la cabeza salta, ruido 17h
+C 0x11F8 una de tres posturas
+D 0x1211 0x1221 t_postura  Que postura sale
+L 0x1221 b_golpe  Paso 6: espera a que acabe el dibujo
+L 0x1241 b_golpe_ya  Al siguiente
+L 0x1246 b_golpe_fuego  Hasta que pare el parpadeo
+L 0x124E b_golpe_rayo  Igual
+L 0x1256 b_golpe_embiste  Mueve la cabeza
+L 0x1261 b_danio  Paso 7: reparte el danio
+C 0x126B segun el ataque del Taikun
+L 0x127D b_danio_cabeza  El de una cabeza, segun su orden
+L 0x1296 b_danio_ya  A escribir el resultado
+L 0x129F b_danio_fuego  Llamas: 18 a 21, y falla 4 de cada 16
+L 0x12B3 b_danio_rayo  Rayo: 48 a 60, y falla 8 de cada 16
+L 0x12C7 b_danio_embiste  Embestida: 90 a 120, y falla 12 de cada 16; si falla, la cabeza se queda quieta de uno a tres turnos
+L 0x12EF b_ataque_0  Suelta energia: con tres cabezas defendiendo, no llega
+L 0x1304 b_ataque_1  La bola: hacen falta seis
+L 0x1319 b_ataque_2  La masa: harian falta nueve, y son ocho: siempre puede llegar
+L 0x132E b_ataque_3  La energia negativa: pasa a probar con cada cabeza
+D 0x1337 0x133D t_danio_0  Que tabla toca segun cuantas defienden (de 0 a 2)
+D 0x133D 0x1349 t_danio_1  De 0 a 5
+D 0x1349 0x135B t_danio_2  De 0 a 8
+D 0x135B 0x136B t_quieta_embiste  Cuantos turnos se queda quieta
+L 0x136B danio_a_kujaku  Busca la tabla y le quita vida a Kujaku
+L 0x1382 sortea_danio  Uno de los dieciseis numeros de la tabla: 0 es que falla
+L 0x13A9 quita_al_taikun  Se lo quita al Taikun, sin bajar de cero
+L 0x13AE quita_a_kujaku  O a Kujaku
+L 0x13BE quita_a_kujaku_ya  Lo apunta
+D 0x13C3 0x13F3 t_ataques  Los danios de las tres ordenes: llamas, rayo y embestida
+D 0x13F3 0x14E3 t_danios  Los del Taikun, segun el ataque y cuantas cabezas defienden
+F 0x13C3 16
+F 0x13F3 16
+L 0x14E3 b_resultado  Paso 8: el mensaje del resultado
+L 0x1505 b_resultado_escribe  Espera a que se escriba
+L 0x150E b_resultado_ya  Una embestida acertada tambien deja quieta a la cabeza hasta el turno siguiente
+L 0x1520 b_comprueba  Paso 9: alguno a cero?
+C 0x1520 Kujaku
+C 0x1528 el Taikun
+C 0x1530 diez turnos: a elegir otra vez
+L 0x1540 b_otro_turno  El siguiente
+L 0x1548 b_pierde  FEh: Kujaku ha caido
+L 0x154D b_gana  FFh: el Taikun ha caido
+L 0x1552 b_negativa  Paso 10: la energia negativa contra una cabeza
+C 0x1572 de 0 a 3 turnos quieta; 0 es que la rechaza
+L 0x1586 b_negativa_ya  A escribirlo
+D 0x158F 0x159F t_quieta  Cuantos turnos
+L 0x159F b_negativa_escribe  Paso 11: espera
+L 0x15AD b_negativa_siguiente  Paso 12: la cabeza siguiente, hasta ocho
+L 0x15BF ficha_cabeza  IX = la ficha de la cabeza que actua (0xCD66 + 4 x n): despierta, orden, turnos quieta
+L 0x15C9 ficha_cabeza_n  Por cuatro
+L 0x15D5 borra_golpe  La ficha del golpe, a cero
+L 0x15DC borra_golpe_uno  Un byte mas
+L 0x15E1 pinta_fondo  La pantalla de la batalla: 32 x 26 casillas
+L 0x15F3 pinta_fondo_fila  Una fila mas
+L 0x15F5 pinta_fondo_casilla  Una casilla mas
+L 0x162C colores_16  Los colores de linea de un sprite
+L 0x1658 mueve_cabeza  La embestida: cambia de postura cada ocho cuadros
+L 0x167A mueve_cabeza_acaba  Vuelve a su sitio
+L 0x1682 mueve_cabeza_empieza  Por que postura empieza
+D 0x1699 0x169C t_mueve  Las tres series de cinco posturas
+L 0x169C mueve_cabeza_sigue  La siguiente postura
+L 0x16C2 mueve_cabeza_fin  Ya estan las cinco
+D 0x16C8 0x16E6 t_posturas  Donde esta cada postura
+L 0x16E6 sprites_quietos  Los 26 sprites en su sitio
+L 0x16F9 sprites_quietos_color  Los colores de uno mas
+D 0x170D 0x1775 t_sprites  Y, X, dibujo y color de los 26
+L 0x1775 cambia_sprites  Mueve los sprites de la lista HL: numero, Y y X, hasta un FEh
+D 0x1790 0x18B9 posturas  Las quince posturas: numero de sprite, Y y X
+L 0x18B9 cede_b  Le deja el turno al bucle principal
+B 0x18CA ===== Elegir las ordenes: ocho menus, uno por cabeza =====
+L 0x18CA turno_ordenes  Le da el turno a la otra tarea, y la primera vez la pone en marcha
+L 0x18E2 ordenes  Pinta el retrato y pregunta cabeza por cabeza
+L 0x1905 orden_cabeza  La que toca
+C 0x1917 esta despierta?
+C 0x191D "esta inmovilizada", y a otra
+L 0x1930 orden_menu  El menu de cinco renglones
+C 0x193E con el segundo boton, a la cabeza anterior
+L 0x1948 orden_elegida  El quinto renglon solo ensenya la vida
+L 0x195A orden_apunta  La orden de esta cabeza
+L 0x195D orden_siguiente  La siguiente
+C 0x1967 cuantas defienden
+L 0x1973 cuenta_defensas  Una mas
+L 0x1977 cuenta_defensas_uno  Las ocho
+L 0x1984 ordenes_fin  Hasta la proxima ronda
+L 0x1987 escribe_mensaje  El mensaje A de JKDATA.COM (0x3000), y espera a que se escriba
+C 0x1992 las direcciones estan pensadas para 0xB000
+L 0x1996 escribe_texto  El texto HL
+L 0x19A4 pide  Enciende la peticion y espera
+L 0x19A6 pide_uno  Un turno mas
+L 0x19AE abre_menu  El menu A de JKDATA.COM
+L 0x19CC acaba_batalla  Ha ganado (FFh) o ha perdido
+C 0x19DA la musica 9
+C 0x19DF "es una herida mortal"
+L 0x19E7 acaba_apaga  Apaga los colores uno a uno
+L 0x19F2 acaba_apaga_espera  Cinco cuadros
+C 0x1A0D otra vez a la fase 7
+C 0x1A15 que el guion sepa que viene de perder
+L 0x1A1A acaba_espera  Hasta que se cargue
+L 0x1A1F gana  Los destellos, y a la etapa siguiente: el final
+L 0x1A38 copia_habla  Copia de la orden 3B de MAIN.COM. No la llama nadie
+L 0x1A40 copia_ret  Un `ret`. No lo llama nadie
+D 0x1A41 0x1A71 copias_viejas  Mas copias de ordenes de MAIN.COM, con las direcciones de aqui: 37, 38, 39 y 3A. No las llama nadie
+L 0x1A71 copia_relampago  Copia de la orden 49. No la llama nadie
+L 0x1A73 copia_relampago_uno  Uno mas
+L 0x1A93 borra_ventanas  La ventana del menu y la de abajo
+L 0x1A98 borra_ventanas_menu  Una fila mas
+L 0x1AAF borra_ventanas_texto  Una fila mas
+D 0x1AC2 0x1AE2 t_vacia  Una fila vacia
+L 0x1AE2 escribe_resultado  Escribe el mensaje de la ficha con su numero y su cabeza
+L 0x1B1E escribe_resultado_espera  Ya esta?
+L 0x1B29 retrato  El retrato, abajo a la derecha
+L 0x1B38 retrato_fila  Una fila mas
+D 0x1B65 0x1BA5 t_retrato_b  Sus 64 casillas
+D 0x1BA5 0x1BA6 t_retrato_b_sobra  Un cero
+L 0x1BA6 destellos_final  Diez tandas de destellos
+L 0x1BB0 destellos_final_uno  Una mas
+L 0x1BB9 destellos_final_ruido  Con ruido, en tres de ellas
+L 0x1BBE destellos_final_pide  El destello lo hace MAIN.COM en su interrupcion
+L 0x1BC3 destellos_final_espera  Hasta que acabe
+D 0x1BCF 0x1BFB t_muere  "Es una herida mortal: Kujaku se queda sin fuerzas..."
+L 0x1BFB paleta_batalla  La paleta
+D 0x1C0D 0x1C3D p_batalla  Los 16 colores, a tres bytes
+D 0x1C3D 0x1F7D m_batalla  La pantalla: 26 filas de 32 casillas
+F 0x1C3D 32
+B 0x1F7D ===== Los textos y los menus: copia de los de MAIN.COM (0x5E30 y 0x5C49), con otro juego de letras y los mensajes en la RAM =====
+L 0x1F7D b_texto  Turno de los textos
+L 0x1F8D b_texto_boton  Si espera un boton
+L 0x1FA5 b_texto_estado  Segun el estado
+L 0x1FBC b_texto_empieza  Borra la ventana
+L 0x1FCE b_texto_letra  La letra siguiente
+C 0x1FD1 `*`: el numero de la cabeza. En MAIN.COM no esta
+L 0x1FF6 b_texto_menor  Las marcas de la boca, aqui, no hacen nada
+L 0x1FFD b_texto_2  Nada
+L 0x2004 b_texto_3  Nada
+L 0x200B b_texto_4  Nada
+L 0x2012 b_texto_5  Nada
+L 0x2019 b_texto_6  Las demas
+C 0x2036 04h: como el 0Ah, pero sigue solo
+L 0x2045 b_texto_renglon  Renglon nuevo
+L 0x2064 b_texto_alfabeto  El otro alfabeto
+L 0x206E b_texto_acaba  Espera un boton
+L 0x2083 b_texto_vuelve  Vuelve del inserto
+L 0x2090 b_texto_flecha_acaba  Con flechita
+L 0x2097 b_texto_solo  Al cabo de un segundo
+L 0x20B0 b_texto_pagina  Otra ventana
+L 0x20BD b_texto_flecha  La flechita
+L 0x20C9 b_borra  Borra la ventana
+L 0x20D5 b_borra_filas  Seis filas
+L 0x20DA b_borra_fila  Una mas
+D 0x20ED 0x2105 t_vacia_2  Una fila vacia
+L 0x2105 b_inserta_cabeza  El numero de la cabeza, de 1 a 8
+L 0x210F b_escribe_numero  Tres cifras
+L 0x212E b_escribe_cifra  Sin ceros delante
+L 0x2141 b_escribe_cifra_ya  Ya no son de delante
+L 0x2149 b_divide  Cuantas veces cabe
+L 0x214B b_divide_resta  Una mas
+L 0x2151 b_divide_ya  Lo que sobra
+L 0x2153 b_inserta_puntos  El numero y "pointo"
+D 0x215D 0x2163 t_puntos_b  "Pointo"
+L 0x2163 b_inserta_danio  "Dameji"
+D 0x216A 0x2171 t_danio_b  "Dameji"
+L 0x2171 b_inserta_kujaku  "Kujaku"
+D 0x2178 0x2180 t_kujaku_b  "Kujaku"
+L 0x2180 b_inserta_enemigo  El nombre del enemigo
+L 0x2187 b_inserta  Apunta por donde iba
+L 0x2198 b_texto_borra_y_acaba  Borra y acaba
+L 0x219B b_texto_hecho  Acaba
+L 0x21A0 b_texto_sigue_solo  04h: un segundo, y ventana nueva
+L 0x21B8 b_escribe_letra  Pinta una letra y avanza
+L 0x21CB b_escribe_letra_pinta  Que casilla le toca
+L 0x21EA b_escribe_marca  Las rayitas, encima de la anterior
+L 0x21FB b_escribe_letra_ya  La pinta
+L 0x220E b_lee_texto  El siguiente byte
+L 0x2217 b_sitio_renglon  La altura del renglon
+D 0x2228 0x2230 t_renglones_b  Las ocho alturas
+D 0x2230 0x2330 t_letras_b  Que casilla es cada letra
+L 0x2330 b_menu  Turno de los menus
+L 0x2374 b_menu_renglon  Donde va este renglon
+L 0x238D b_menu_letra  La letra que toca
+L 0x23C1 b_menu_letra_pinta  La pinta
+L 0x23D7 b_menu_renglon_fin  Renglon siguiente
+L 0x23F4 b_menu_escrito  Se acabo
+L 0x2406 b_menu_cursor  El cursor
+D 0x2416 0x2426 t_menu_renglones_b  X e Y de cada renglon
+L 0x2426 b_menu_elige  El cursor y los botones
+L 0x247E b_menu_ultimo  Al ultimo
+L 0x2484 b_menu_pon_cursor  Lo pinta
+L 0x2493 b_menu_aceptado  Elegido
+L 0x24B1 b_menu_cancelado  Segundo boton
+L 0x24C4 b_sitio_cursor  A que altura va
+D 0x24D4 0x24E4 t_cursor_b  X e Y del cursor
+L 0x24E4 b_menu_borra  Borra los renglones
+L 0x24E6 b_menu_borra_fila  Una fila mas
+L 0x2502 b_menu_borrado  Hecho
+D 0x2507 0x250A t_cursor_mueve_b  Nada, arriba y abajo
+D 0x250A 0x2515 t_menu_vacio_b  Once espacios
+D 0x2515 0x2715 s_batalla  Los dibujos de los sprites: 16 x 16, 32 bytes cada uno
+D 0x2715 0x2815 c_batalla  Sus colores de linea
+F 0x2515 32
+F 0x2715 16
+# --- lo de aqui abajo lo escribe tools/anota.py: no tocar a mano ---
+C 0x1000 Mueve el dado y, la primera vez, lo prepara todo
+C 0x1003 Turno de los textos
+C 0x1006 Turno de los menus
+C 0x100D DADO de la batalla
+C 0x1011 DADO de la batalla
+C 0x1014 EN_MARCHA: la etapa ya ha empezado
+C 0x101B 1, para EN_MARCHA
+C 0x101D EN_MARCHA: la etapa ya ha empezado
+C 0x1020 BATALLA: la ficha
+C 0x1023 0, para ORDENES
+C 0x1025 ORDENES: 1 elegir, 2 la otra tarea, FEh perdida, FFh ganada
+C 0x1028 el paso
+C 0x102B Un paso de la batalla
+C 0x102F BATALLA: la ficha
+C 0x1033 ESPERA, en cuadros
+C 0x1036 uno menos
+C 0x1037 ESPERA, en cuadros
+C 0x103D 0, para ESPERA
+C 0x103F ESPERA, en cuadros
+C 0x1044 TANDA: de que 256 casillas
+C 0x1047 ordenes
+C 0x104E paso
+C 0x1051 dos bytes por entrada
+C 0x1053 el numero, en 16 bits
+C 0x1055 Los trece pasos
+C 0x1058 la entrada que toca
+C 0x105C la direccion de la tabla
+C 0x105D a la rutina de la tabla
+C 0x1078 p_apaga: Apaga la pantalla
+C 0x107B p_borra_pantalla: Borra la pantalla
+C 0x107E 5, para TANDA
+C 0x1080 TANDA: de que 256 casillas
+C 0x1083 de donde: Los dibujos de los sprites
+C 0x1089 cuantos bytes
+C 0x108C p_a_vram: BC bytes de HL a la VRAM en DE
+C 0x108F CABEZAS: cuatro bytes cada una
+C 0x10A0 hasta acabar
+C 0x10A2 Los 32 sprites, fuera
+C 0x10A7 ORDENES: 1 elegir, 2 la otra tarea, FEh perdida, FFh ganada
+C 0x10AE hasta acabar
+C 0x10B2 p_musica: Musica A
+C 0x10B7 las casillas: La pantalla
+C 0x10BA La pantalla de la batalla
+C 0x10BD La paleta
+C 0x10C0 Los 26 sprites en su sitio
+C 0x10C8 VIDA: la variable 00, la primera del guion
+C 0x10CC el numero, en 16 bits
+C 0x10CE la entrada que toca
+C 0x10CF la vida de Kujaku
+C 0x10D5 la vida del Taikun
+C 0x10DC paso
+C 0x10E3 SPRITES: la copia de los 32
+C 0x10EC hasta acabar
+C 0x10EF DADO de la batalla
+C 0x10F4 que orden de turnos
+C 0x10F7 que turno, de diez
+C 0x10FB paso
+C 0x1102 las casillas: La pantalla
+C 0x1105 La pantalla de la batalla
+C 0x1108 La paleta
+C 0x110B Los 26 sprites en su sitio
+C 0x110E p_enciende: Enciende la pantalla
+C 0x1113 que orden de turnos
+C 0x1116 dos bytes por entrada
+C 0x111B que turno, de diez
+C 0x111F el numero, en 16 bits
+C 0x1121 Cuatro ordenes de diez turnos
+C 0x1124 la entrada que toca
+C 0x1126 quien actua: 0-7 una cabeza, 8 el Taikun
+C 0x1129 paso
+C 0x1156 quien actua: 0-7 una cabeza, 8 el Taikun
+C 0x1159 vale 8?
+C 0x1162 ataque del Taikun
+C 0x1167 mensaje
+C 0x116C IX = la ficha de la cabeza que actua
+C 0x116F 1 despierta, 0 quieta, FFh acaba de embestir
+C 0x1176 su orden
+C 0x1179 mensaje
+C 0x117E mensaje
+C 0x1182 turnos que le quedan quieta
+C 0x1187 mensaje
+C 0x118B se esta escribiendo
+C 0x118F paso
+C 0x1194 IX = la ficha de la cabeza que actua
+C 0x1197 Escribe el mensaje de la ficha con su numero
+C 0x119A mensaje
+C 0x119D vale 255?
+C 0x11A0 paso
+C 0x11A5 quien actua: 0-7 una cabeza, 8 el Taikun
+C 0x11A8 vale 8?
+C 0x11AC IX = la ficha de la cabeza que actua
+C 0x11AF 1 despierta, 0 quieta, FFh acaba de embestir
+C 0x11B2 vale 0?
+C 0x11B6 su orden
+C 0x11B9 vale 0?
+C 0x11C5 paso
+C 0x11CA La ficha del golpe, a cero
+C 0x11CD el ruido
+C 0x11CF si es el rayo o las llamas (en la batalla, la postura)
+C 0x11D2 el ruido 255
+C 0x11D4 LATIDO del color 7 (en la batalla, el golpe)
+C 0x11D7 el ruido
+C 0x11D9 p_ruido: Ruido A
+C 0x11DE La ficha del golpe, a cero
+C 0x11E1 el ruido
+C 0x11E3 si es el rayo o las llamas (en la batalla, la postura)
+C 0x11E6 el ruido 255
+C 0x11E8 LATIDO del color 7 (en la batalla, el golpe)
+C 0x11EB el ruido
+C 0x11ED p_ruido: Ruido A
+C 0x11F2 La ficha del golpe, a cero
+C 0x11F5 DADO de la batalla
+C 0x11FB el numero, en 16 bits
+C 0x11FD Que postura sale
+C 0x1200 la entrada que toca
+C 0x1201 el ruido
+C 0x1202 si es el rayo o las llamas (en la batalla, la postura)
+C 0x1205 el ruido
+C 0x1207 LATIDO del color 7 (en la batalla, el golpe)
+C 0x120A el ruido 23
+C 0x120C p_ruido: Ruido A
+C 0x1221 quien actua: 0-7 una cabeza, 8 el Taikun
+C 0x1224 vale 8?
+C 0x1228 IX = la ficha de la cabeza que actua
+C 0x122B 1 despierta, 0 quieta, FFh acaba de embestir
+C 0x122E vale 0?
+C 0x1232 su orden
+C 0x1235 vale 0?
+C 0x1241 paso
+C 0x1246 LATIDO del color 7 (en la batalla, el golpe)
+C 0x1249 vale 255?
+C 0x124E LATIDO del color 7 (en la batalla, el golpe)
+C 0x1251 vale 255?
+C 0x1256 La embestida
+C 0x1259 LATIDO del color 7 (en la batalla, el golpe)
+C 0x125C vale 1?
+C 0x1261 quien actua: 0-7 una cabeza, 8 el Taikun
+C 0x1264 vale 8?
+C 0x1268 ataque del Taikun
+C 0x127D IX = la ficha de la cabeza que actua
+C 0x1280 1 despierta, 0 quieta, FFh acaba de embestir
+C 0x1283 vale 0?
+C 0x1287 su orden
+C 0x128A vale 0?
+C 0x1296 se esta escribiendo
+C 0x129A paso
+C 0x129F mensaje
+C 0x12A3 la tabla: Los danios de las tres ordenes
+C 0x12A6 0 al Taikun, 1 a Kujaku
+C 0x12A8 Uno de los dieciseis numeros de la tabla
+C 0x12AD mensaje
+C 0x12B3 mensaje
+C 0x12B7 la tabla
+C 0x12BA 0 al Taikun, 1 a Kujaku
+C 0x12BC Uno de los dieciseis numeros de la tabla
+C 0x12C1 mensaje
+C 0x12C7 mensaje
+C 0x12CB la tabla
+C 0x12CE 0 al Taikun, 1 a Kujaku
+C 0x12D0 Uno de los dieciseis numeros de la tabla
+C 0x12D5 mensaje
+C 0x12D9 DADO de la batalla
+C 0x12DF el numero, en 16 bits
+C 0x12E1 Cuantos turnos se queda quieta
+C 0x12E4 la entrada que toca
+C 0x12E6 turnos que le quedan quieta
+C 0x12E9 1 despierta, 0 quieta, FFh acaba de embestir
+C 0x12EF mensaje
+C 0x12F3 cuantas defienden
+C 0x12F6 vale 3?
+C 0x12FB las tablas de ese ataque: Que tabla toca segun cuantas defienden
+C 0x12FE Busca la tabla
+C 0x1304 mensaje
+C 0x1308 cuantas defienden
+C 0x130B vale 6?
+C 0x1310 las tablas de ese ataque: De 0 a 5
+C 0x1313 Busca la tabla
+C 0x1319 mensaje
+C 0x131D cuantas defienden
+C 0x1320 vale 9?
+C 0x1325 las tablas de ese ataque: De 0 a 8
+C 0x1328 Busca la tabla
+C 0x132E cabeza contra la que va
+C 0x1332 paso
+C 0x136B cuantas defienden
+C 0x136E dos bytes por entrada
+C 0x1370 el numero, en 16 bits
+C 0x1372 la entrada que toca
+C 0x1376 la direccion de la tabla
+C 0x1377 0 al Taikun, 1 a Kujaku
+C 0x1379 Uno de los dieciseis numeros de la tabla
+C 0x137D mensaje
+C 0x1383 DADO de la batalla
+C 0x1389 el numero, en 16 bits
+C 0x138B la entrada que toca
+C 0x138D danio
+C 0x1399 danio
+C 0x139C el numero, en 16 bits
+C 0x139E la vida del Taikun
+C 0x13A6 para la vida del Taikun
+C 0x13A9 la vida del Taikun
+C 0x13AE danio
+C 0x13B1 el numero, en 16 bits
+C 0x13B3 la vida de Kujaku
+C 0x13BB para la vida de Kujaku
+C 0x13BE la vida de Kujaku
+C 0x14E3 quien actua: 0-7 una cabeza, 8 el Taikun
+C 0x14E6 vale 8?
+C 0x14EA IX = la ficha de la cabeza que actua
+C 0x14ED 1 despierta, 0 quieta, FFh acaba de embestir
+C 0x14F0 vale 1?
+C 0x14F8 turnos que le quedan quieta
+C 0x14FB vale 0?
+C 0x14FF 1 despierta, 0 quieta, FFh acaba de embestir
+C 0x1505 Escribe el mensaje de la ficha con su numero
+C 0x1508 mensaje
+C 0x150B vale 255?
+C 0x150E paso
+C 0x1512 IX = la ficha de la cabeza que actua
+C 0x1515 1 despierta, 0 quieta, FFh acaba de embestir
+C 0x1518 vale 255?
+C 0x151B 1 despierta, 0 quieta, FFh acaba de embestir
+C 0x1523 lo alto
+C 0x152B lo alto
+C 0x1537 ordenes
+C 0x153B paso
+C 0x1540 que turno, de diez
+C 0x1543 paso
+C 0x1548 ordenes
+C 0x154D ordenes
+C 0x1552 cabeza contra la que va
+C 0x1555 quien actua: 0-7 una cabeza, 8 el Taikun
+C 0x1558 IX = la ficha de la cabeza que actua
+C 0x155B mensaje
+C 0x155F 1 despierta, 0 quieta, FFh acaba de embestir
+C 0x1562 vale 0?
+C 0x1566 mensaje
+C 0x156A DADO de la batalla
+C 0x1570 el numero, en 16 bits
+C 0x1575 la entrada que toca
+C 0x1577 turnos que le quedan quieta
+C 0x157E 1 despierta, 0 quieta, FFh acaba de embestir
+C 0x1582 mensaje
+C 0x1586 se esta escribiendo
+C 0x158A paso
+C 0x159F Escribe el mensaje de la ficha con su numero
+C 0x15A2 mensaje
+C 0x15A5 vale 255?
+C 0x15A8 paso
+C 0x15AD paso
+C 0x15B1 cabeza contra la que va
+C 0x15B4 cabeza contra la que va
+C 0x15B7 vale 8?
+C 0x15BA paso
+C 0x15BF quien actua: 0-7 una cabeza, 8 el Taikun
+C 0x15C2 vale 8?
+C 0x15C6 cabeza contra la que va
+C 0x15CA dos bytes por entrada
+C 0x15CC el numero, en 16 bits
+C 0x15CE CABEZAS: cuatro bytes cada una
+C 0x15D9 LATIDO del color 7 (en la batalla, el golpe)
+C 0x15DE hasta acabar
+C 0x15E1 para principio de la fila
+C 0x15E4 principio de la fila
+C 0x15E7 a donde va la casilla
+C 0x15EA que casilla de la lista
+C 0x15ED la lista de casillas
+C 0x15F5 la lista de casillas
+C 0x15F9 donde
+C 0x15FC la entrada que toca
+C 0x15FD la casilla
+C 0x15FE donde
+C 0x1602 p_pinta_casilla: La casilla A en HL
+C 0x1606 a donde va la casilla
+C 0x1609 el numero, en 16 bits
+C 0x160E a donde va la casilla
+C 0x1611 que casilla de la lista
+C 0x1615 que casilla de la lista
+C 0x1618 hasta acabar
+C 0x161A principio de la fila
+C 0x161D ocho lineas mas abajo: una fila de casillas
+C 0x1620 la entrada que toca
+C 0x1621 principio de la fila
+C 0x1624 a donde va la casilla
+C 0x1634 el numero, en 16 bits
+C 0x163E dibujo
+C 0x1642 el numero, en 16 bits
+C 0x1646 a donde: Sus colores de linea
+C 0x1649 la entrada que toca
+C 0x164D cuantos bytes 16
+C 0x1650 p_a_vram: BC bytes de HL a la VRAM en DE
+C 0x1658 su cuenta
+C 0x165B uno menos
+C 0x165C su cuenta
+C 0x1662 8, para su cuenta
+C 0x1664 su cuenta
+C 0x1667 LATIDO del color 7 (en la batalla, el golpe)
+C 0x166A vale 0?
+C 0x166D en que momento va
+C 0x1670 vale 0?
+C 0x167A Los 26 sprites en su sitio
+C 0x167D LATIDO del color 7 (en la batalla, a cero
+C 0x167E LATIDO del color 7 (en la batalla, el golpe)
+C 0x1682 Los 26 sprites en su sitio
+C 0x1685 si es el rayo o las llamas (en la batalla, la postura)
+C 0x1689 el numero, en 16 bits
+C 0x168B Las tres series de cinco posturas
+C 0x168E la entrada que toca
+C 0x1690 la ida o la vuelta
+C 0x1693 1, para en que momento va
+C 0x1695 en que momento va
+C 0x169C la ida o la vuelta
+C 0x169F dos bytes por entrada
+C 0x16A1 el numero, en 16 bits
+C 0x16A3 Donde esta cada postura
+C 0x16A6 la entrada que toca
+C 0x16AA la direccion de la tabla
+C 0x16AB Mueve los sprites de la lista HL
+C 0x16AE la ida o la vuelta
+C 0x16B1 uno mas
+C 0x16B2 la ida o la vuelta
+C 0x16C2 2, para en que momento va
+C 0x16C4 en que momento va
+C 0x16E6 Y, X, dibujo
+C 0x16E9 SPRITES: la copia de los 32
+C 0x16EF la copia
+C 0x16F3 SPRITES: la copia de los 32
+C 0x16FD Los colores de linea de un sprite
+C 0x170A hasta acabar
+C 0x1779 SPRITES: la copia de los 32
+C 0x177E el numero, en 16 bits
+C 0x1784 Y
+C 0x1789 X
+C 0x18C1 PILA_OTRA: la pila de la tarea que espera
+C 0x18C4 PILA_OTRA: la pila de la tarea que espera
+C 0x18CA ORDENES: 1 elegir, 2 la otra tarea, FEh perdida, FFh ganada
+C 0x18CD vale 2?
+C 0x18D1 PILA_OTRA: la pila de la tarea que espera
+C 0x18D4 PILA_OTRA: la pila de la tarea que espera
+C 0x18E2 la pila de la tarea del guion
+C 0x18E5 PILA_OTRA: la pila de la tarea que espera
+C 0x18EA p_apaga: Apaga la pantalla
+C 0x18ED La ventana del menu
+C 0x18F0 El retrato, abajo a la derecha
+C 0x18F3 p_enciende: Enciende la pantalla
+C 0x18F6 ORDENES: 1 elegir, 2 la otra tarea, FEh perdida, FFh ganada
+C 0x18F9 vale 1?
+C 0x18FE 2, para ORDENES
+C 0x1900 ORDENES: 1 elegir, 2 la otra tarea, FEh perdida, FFh ganada
+C 0x1903 el numero, en 16 bits
+C 0x1906 ACUMULADOR del guion
+C 0x1909 la cabeza que se escribe
+C 0x190D dos bytes por entrada
+C 0x190F el numero, en 16 bits
+C 0x1911 CABEZAS: cuatro bytes cada una
+C 0x191A es cero?
+C 0x191F El mensaje A de JKDATA
+C 0x1922 que boton ha cerrado el mensaje
+C 0x1930 el mensaje 18
+C 0x1932 El mensaje A de JKDATA
+C 0x1935 el menu 17
+C 0x1937 El menu A de JKDATA
+C 0x193A ELECCION: el renglon, con el bit 7 si es el segundo boton
+C 0x194C el mensaje
+C 0x194F ACUMULADOR del guion
+C 0x1952 el mensaje 20
+C 0x1954 El mensaje A de JKDATA
+C 0x195A su orden
+C 0x1963 ORDENES, a cero
+C 0x1964 ORDENES: 1 elegir, 2 la otra tarea, FEh perdida, FFh ganada
+C 0x196D la orden de la primera cabeza
+C 0x1978 hasta acabar
+C 0x197B cuantas cabezas defienden
+C 0x197E p_apaga: Apaga la pantalla
+C 0x1981 Le deja el turno al bucle principal
+C 0x198B el numero, en 16 bits
+C 0x1995 la entrada que toca
+C 0x1996 TEXTO: por donde va; en las pantallas, el numero
+C 0x1999 TEXTO_ESTADO, a cero
+C 0x199A TEXTO_ESTADO
+C 0x199D la peticion
+C 0x19A0 Enciende la peticion
+C 0x19A6 Le deja el turno al bucle principal
+C 0x19B2 el numero, en 16 bits
+C 0x19B9 la peticion
+C 0x19BC la entrada que toca
+C 0x19BD TEXTO: por donde va; en las pantallas, el numero
+C 0x19C0 2, para MENU_ESTADO
+C 0x19C2 MENU_ESTADO: 0 escribir, 1 elegir, 2 borrar
+C 0x19C5 la peticion
+C 0x19C8 Enciende la peticion
+C 0x19CC ORDENES: 1 elegir, 2 la otra tarea, FEh perdida, FFh ganada
+C 0x19D0 2, para ORDENES
+C 0x19D2 ORDENES: 1 elegir, 2 la otra tarea, FEh perdida, FFh ganada
+C 0x19DC p_musica: Musica A
+C 0x19E2 El texto HL
+C 0x19E5 que color
+C 0x19E7 rojo y azul
+C 0x19E9 verde
+C 0x19EC p_color: Color D = A
+C 0x19F2 Le deja el turno al bucle principal
+C 0x19F5 hasta acabar
+C 0x19FE Los 32 sprites, fuera
+C 0x1A01 p_apaga: Apaga la pantalla
+C 0x1A04 La paleta
+C 0x1A07 Le deja el turno al bucle principal
+C 0x1A0A ETAPA
+C 0x1A17 PERDIDA: se viene de perder la batalla final
+C 0x1A1A Le deja el turno al bucle principal
+C 0x1A1F Diez tandas de destellos
+C 0x1A22 Los 32 sprites, fuera
+C 0x1A25 p_apaga: Apaga la pantalla
+C 0x1A28 Le deja el turno al bucle principal
+C 0x1A2B ETAPA
+C 0x1A38 1, para HABLA
+C 0x1A3A HABLA: el retrato mueve la boca
+C 0x1A3D SE_MUEVE: lo que habla mueve la boca
+C 0x1A73 68, para el ajuste de la pantalla
+C 0x1A75 el ajuste de la pantalla
+C 0x1A78 1, para hay que ponerlo
+C 0x1A7A hay que ponerlo
+C 0x1A7F Le deja el turno al bucle principal
+C 0x1A82 el ajuste de la pantalla, a cero
+C 0x1A83 el ajuste de la pantalla
+C 0x1A86 1, para hay que ponerlo
+C 0x1A88 hay que ponerlo
+C 0x1A8D Le deja el turno al bucle principal
+C 0x1A90 hasta acabar
+C 0x1A93 donde
+C 0x1A96 cuantas 16
+C 0x1A9A que casillas: Una fila vacia
+C 0x1A9D cuantas 12
+C 0x1A9F p_pinta_fila: B casillas de DE en HL
+C 0x1AA4 ocho lineas mas abajo: una fila de casillas
+C 0x1AA7 la entrada que toca
+C 0x1AA8 hasta acabar
+C 0x1AAA donde
+C 0x1AAD cuantas 11
+C 0x1AB1 que casillas: Una fila vacia
+C 0x1AB4 cuantas 32
+C 0x1AB6 p_pinta_fila: B casillas de DE en HL
+C 0x1ABB ocho lineas mas abajo: una fila de casillas
+C 0x1ABE la entrada que toca
+C 0x1ABF hasta acabar
+C 0x1AE2 MENSAJE que toca
+C 0x1AE5 vale 255?
+C 0x1AE8 se esta escribiendo
+C 0x1AEB es cero?
+C 0x1AEE 255, para se esta escribiendo
+C 0x1AF0 se esta escribiendo
+C 0x1AF3 TEXTO_ESTADO, a cero
+C 0x1AF4 TEXTO_ESTADO
+C 0x1AF7 1, para PIDE_TEXTO
+C 0x1AF9 PIDE_TEXTO
+C 0x1AFC el danio
+C 0x1AFF ACUMULADOR del guion
+C 0x1B02 que cabeza
+C 0x1B05 la cabeza que se escribe
+C 0x1B08 MENSAJE que toca
+C 0x1B0F el numero, en 16 bits
+C 0x1B1A TEXTO: por donde va; en las pantallas, el numero
+C 0x1B1E PIDE_TEXTO
+C 0x1B21 es cero?
+C 0x1B22 ahora no
+C 0x1B23 255, para MENSAJE que toca
+C 0x1B25 MENSAJE que toca
+C 0x1B29 4, para TANDA
+C 0x1B2B TANDA: de que 256 casillas
+C 0x1B2E fila del retrato, a cero
+C 0x1B2F fila del retrato
+C 0x1B32 para sitio de la fila del retrato
+C 0x1B35 sitio de la fila del retrato
+C 0x1B38 fila del retrato
+C 0x1B42 el numero, en 16 bits
+C 0x1B44 que casillas: Sus 64 casillas
+C 0x1B47 la entrada que toca
+C 0x1B49 cuantas
+C 0x1B4B donde
+C 0x1B4E p_pinta_fila: B casillas de DE en HL
+C 0x1B51 su Y
+C 0x1B56 su Y
+C 0x1B59 fila del retrato
+C 0x1B5C uno mas
+C 0x1B5D fila del retrato
+C 0x1BA6 p_calla: Calla
+C 0x1BA9 el ruido
+C 0x1BAB p_ruido: Ruido A
+C 0x1BB9 el ruido
+C 0x1BBB p_ruido: Ruido A
+C 0x1BBE DESTELLO: 1 blanco, 2 rojo
+C 0x1BC3 Le deja el turno al bucle principal
+C 0x1BFB la paleta: Los 16 colores, a tres bytes
+C 0x1BFE la paleta que se esta preparando
+C 0x1C04 la copia
+C 0x1C06 la paleta
+C 0x1C09 p_paleta_3: Paleta de 16 colores a tres bytes
+C 0x1F7D PIDE_TEXTO
+C 0x1F80 es cero?
+C 0x1F81 no toca
+C 0x1F82 PAUSA hasta la letra siguiente
+C 0x1F85 es cero?
+C 0x1F88 uno menos
+C 0x1F89 PAUSA hasta la letra siguiente
+C 0x1F8D ESPERA un boton
+C 0x1F90 es cero?
+C 0x1F93 PULSADOS: lo que se acaba de apretar
+C 0x1F96 cualquiera de los dos botones
+C 0x1F99 que boton ha cerrado el mensaje
+C 0x1F9C ESPERA un boton, a cero
+C 0x1F9D ESPERA un boton
+C 0x1FA0 255, para SE_MUEVE
+C 0x1FA2 SE_MUEVE: lo que habla mueve la boca
+C 0x1FA5 TEXTO_ESTADO
+C 0x1FA8 es cero?
+C 0x1FBC Borra la ventana
+C 0x1FBF 1, para TEXTO_ESTADO
+C 0x1FC1 TEXTO_ESTADO
+C 0x1FC4 ALFABETO, a cero
+C 0x1FC5 ALFABETO: el segundo
+C 0x1FC8 255, para SE_MUEVE
+C 0x1FCA SE_MUEVE: lo que habla mueve la boca
+C 0x1FCE El siguiente byte
+C 0x203F Pinta una letra
+C 0x2045 RENGLON del texto
+C 0x204A RENGLON del texto
+C 0x204D La altura del renglon
+C 0x2050 8, para PAUSA hasta la letra siguiente
+C 0x2052 PAUSA hasta la letra siguiente
+C 0x2055 DEPRISA: los mensajes, el doble de rapidos
+C 0x2058 es cero?
+C 0x205C 6, para PAUSA hasta la letra siguiente
+C 0x205E PAUSA hasta la letra siguiente
+C 0x2064 ALFABETO: el segundo
+C 0x2068 ALFABETO: el segundo
+C 0x206E INSERTO: esta escribiendo un texto dentro de otro
+C 0x2071 es cero?
+C 0x2074 SE_MUEVE, a cero
+C 0x2075 SE_MUEVE: lo que habla mueve la boca
+C 0x2078 1, para ESPERA un boton
+C 0x207A ESPERA un boton
+C 0x207D 3, para TEXTO_ESTADO
+C 0x207F TEXTO_ESTADO
+C 0x2083 INSERTO, a cero
+C 0x2084 INSERTO: esta escribiendo un texto dentro de otro
+C 0x2087 a donde vuelve el texto
+C 0x208A TEXTO: por donde va; en las pantallas, el numero
+C 0x2090 Espera un boton
+C 0x2093 La flechita
+C 0x2097 SE_MUEVE, a cero
+C 0x2098 SE_MUEVE: lo que habla mueve la boca
+C 0x209B 3, para TEXTO_ESTADO
+C 0x209D TEXTO_ESTADO
+C 0x20A0 60, para PAUSA hasta la letra siguiente
+C 0x20A2 PAUSA hasta la letra siguiente
+C 0x20A5 DEPRISA: los mensajes, el doble de rapidos
+C 0x20A8 es cero?
+C 0x20AA 30, para PAUSA hasta la letra siguiente
+C 0x20AC PAUSA hasta la letra siguiente
+C 0x20B0 1, para ESPERA un boton
+C 0x20B2 ESPERA un boton
+C 0x20B5 la letra
+C 0x20B7 TEXTO_ESTADO
+C 0x20BA SE_MUEVE: lo que habla mueve la boca
+C 0x20BD la letra 235
+C 0x20BF para X de la letra
+C 0x20C2 X de la letra
+C 0x20C5 Pinta una letra
+C 0x20C9 Seis filas
+C 0x20CC 1, para RENGLON del texto
+C 0x20CE RENGLON del texto
+C 0x20D1 La altura del renglon
+C 0x20D5 donde
+C 0x20D8 cuantas
+C 0x20DC que casillas: Una fila vacia
+C 0x20DF cuantas 21
+C 0x20E1 p_pinta_fila: B casillas de DE en HL
+C 0x20E6 ocho lineas mas abajo: una fila de casillas
+C 0x20E9 la entrada que toca
+C 0x20EA hasta acabar
+C 0x2105 la letra
+C 0x210B Pinta una letra
+C 0x210F ACUMULADOR del guion
+C 0x2114 entre cuanto 100
+C 0x2116 Cuantas veces cabe
+C 0x211A Sin ceros delante
+C 0x211E entre cuanto 10
+C 0x2120 Cuantas veces cabe
+C 0x2124 Sin ceros delante
+C 0x212A Pinta una letra
+C 0x2139 la letra 32
+C 0x213C Pinta una letra
+C 0x2144 Pinta una letra
+C 0x2149 el numero, en 16 bits
+C 0x2153 Tres cifras
+C 0x2156 el texto: "Pointo"
+C 0x2159 Apunta por donde iba
+C 0x2163 el texto: "Dameji"
+C 0x2166 Apunta por donde iba
+C 0x2171 el texto: "Kujaku"
+C 0x2174 Apunta por donde iba
+C 0x2180 el texto
+C 0x2183 Apunta por donde iba
+C 0x2187 1, para INSERTO
+C 0x2189 INSERTO: esta escribiendo un texto dentro de otro
+C 0x218C TEXTO: por donde va; en las pantallas, el numero
+C 0x2190 a donde vuelve el texto
+C 0x2194 TEXTO: por donde va; en las pantallas, el numero
+C 0x2198 Borra la ventana
+C 0x219B PIDE_TEXTO, a cero
+C 0x219C PIDE_TEXTO
+C 0x21A0 0, para TEXTO_ESTADO
+C 0x21A2 TEXTO_ESTADO
+C 0x21A5 SE_MUEVE: lo que habla mueve la boca
+C 0x21A8 60, para PAUSA hasta la letra siguiente
+C 0x21AA PAUSA hasta la letra siguiente
+C 0x21AD DEPRISA: los mensajes, el doble de rapidos
+C 0x21B0 es cero?
+C 0x21B2 30, para PAUSA hasta la letra siguiente
+C 0x21B4 PAUSA hasta la letra siguiente
+C 0x21B9 ALFABETO: el segundo
+C 0x21BC es cero?
+C 0x21CB Que casilla es cada letra
+C 0x21CE el numero, en 16 bits
+C 0x21D0 la entrada que toca
+C 0x21D3 4, para TANDA
+C 0x21D5 TANDA: de que 256 casillas
+C 0x21D8 X de la letra
+C 0x21DE X de la letra
+C 0x21EB X de la letra
+C 0x21F4 la casilla
+C 0x21F7 X de la letra
+C 0x21FB p_pinta_casilla: La casilla A en HL
+C 0x21FE 4, para PAUSA hasta la letra siguiente
+C 0x2200 PAUSA hasta la letra siguiente
+C 0x2203 DEPRISA: los mensajes, el doble de rapidos
+C 0x2206 es cero?
+C 0x2208 2, para PAUSA hasta la letra siguiente
+C 0x220A PAUSA hasta la letra siguiente
+C 0x220E TEXTO: por donde va; en las pantallas, el numero
+C 0x2213 TEXTO: por donde va; en las pantallas, el numero
+C 0x2218 el numero, en 16 bits
+C 0x221A Las ocho alturas
+C 0x221D la entrada que toca
+C 0x221F Y de la letra
+C 0x2222 8, para X de la letra
+C 0x2224 X de la letra
+C 0x2330 VENTANA: la de los numeros
+C 0x2333 es cero?
+C 0x2334 ahora no
+C 0x2335 PIDE_MENU
+C 0x2338 es cero?
+C 0x2339 no toca
+C 0x233A del menu, a cero
+C 0x233B del menu
+C 0x233E del menu
+C 0x2341 TEXTO: por donde va; en las pantallas, el numero
+C 0x2344 donde empieza el menu
+C 0x2347 4, para TANDA
+C 0x2349 TANDA: de que 256 casillas
+C 0x234C MENU_ESTADO: 0 escribir, 1 elegir, 2 borrar
+C 0x234F vale 1?
+C 0x2359 1, para MENU_ESTADO
+C 0x235B MENU_ESTADO: 0 escribir, 1 elegir, 2 borrar
+C 0x235E del menu
+C 0x2361 que letra del menu, a cero
+C 0x2362 que letra del menu
+C 0x2365 que renglon del menu
+C 0x2368 del menu
+C 0x236B ELECCION: el renglon, con el bit 7 si es el segundo boton
+C 0x236E cuantos renglones: con uno no hay cursor que mover
+C 0x2371 del menu
+C 0x2374 que renglon del menu
+C 0x2377 X e Y de cada renglon
+C 0x237B el numero, en 16 bits
+C 0x2380 X de la letra del menu
+C 0x238A Y de la letra del menu
+C 0x238D TEXTO: por donde va; en las pantallas, el numero
+C 0x2391 que letra del menu
+C 0x2395 el numero, en 16 bits
+C 0x2397 la entrada que toca
+C 0x2399 X de la letra del menu
+C 0x239D Y de la letra del menu
+C 0x23B6 la casilla
+C 0x23BC X de la letra del menu
+C 0x23BF la casilla 222
+C 0x23C1 p_pinta_casilla: La casilla A en HL
+C 0x23C4 que letra del menu
+C 0x23C7 uno mas
+C 0x23C8 que letra del menu
+C 0x23CB X de la letra del menu
+C 0x23D2 X de la letra del menu
+C 0x23D7 que renglon del menu
+C 0x23DA uno mas
+C 0x23DB que renglon del menu
+C 0x23DE ULTIMO: el ultimo renglon
+C 0x23E1 cuantos renglones: con uno no hay cursor que mover
+C 0x23E7 filas que hay que borrar
+C 0x23EA que letra del menu
+C 0x23ED uno mas
+C 0x23EE que letra del menu
+C 0x23F4 que letra del menu, a cero
+C 0x23F5 que letra del menu
+C 0x23F8 que renglon del menu
+C 0x23FB ULTIMO: el ultimo renglon
+C 0x23FE vale 1?
+C 0x2402 ULTIMO, a cero
+C 0x2403 ULTIMO: el ultimo renglon
+C 0x2406 la casilla 96
+C 0x2408 donde
+C 0x240B p_pinta_casilla: La casilla A en HL
+C 0x240E ULTIMO: el ultimo renglon
+C 0x2411 uno menos
+C 0x2412 ULTIMO: el ultimo renglon
+C 0x2426 el ritmo del cursor
+C 0x242B el ritmo del cursor
+C 0x2431 el ritmo del cursor, a cero
+C 0x2432 el ritmo del cursor
+C 0x2435 PULSADOS: lo que se acaba de apretar
+C 0x2438 el primer boton
+C 0x243C PULSADOS: lo que se acaba de apretar
+C 0x243F el segundo boton
+C 0x2444 cuantos renglones: con uno no hay cursor que mover
+C 0x2447 vale 1?
+C 0x244A PULSADOS: lo que se acaba de apretar
+C 0x244D arriba o abajo
+C 0x2451 CURSOR: en que renglon esta
+C 0x2454 A que altura va
+C 0x2457 la casilla 32
+C 0x2459 p_pinta_casilla: La casilla A en HL
+C 0x245E el numero, en 16 bits
+C 0x2460 Nada, arriba
+C 0x2463 la entrada que toca
+C 0x2466 CURSOR: en que renglon esta
+C 0x246A CURSOR: en que renglon esta
+C 0x2472 ULTIMO: el ultimo renglon
+C 0x2475 llega?
+C 0x2478 CURSOR, a cero
+C 0x2479 CURSOR: en que renglon esta
+C 0x247E ULTIMO: el ultimo renglon
+C 0x2481 CURSOR: en que renglon esta
+C 0x2484 CURSOR: en que renglon esta
+C 0x2487 ELECCION: el renglon, con el bit 7 si es el segundo boton
+C 0x248A A que altura va
+C 0x248D la casilla 96
+C 0x248F p_pinta_casilla: La casilla A en HL
+C 0x2493 CURSOR, a cero
+C 0x2494 CURSOR: en que renglon esta
+C 0x2497 ULTIMO: el ultimo renglon
+C 0x249A del menu
+C 0x249D del menu
+C 0x24A0 2, para MENU_ESTADO
+C 0x24A2 MENU_ESTADO: 0 escribir, 1 elegir, 2 borrar
+C 0x24A5 PIDE_MENU, a cero
+C 0x24A6 PIDE_MENU
+C 0x24A9 VENTANA, a cero
+C 0x24AA VENTANA: la de los numeros
+C 0x24AD Borra la ventana
+C 0x24B1 PIDE_MENU, a cero
+C 0x24B2 PIDE_MENU
+C 0x24B5 CURSOR: en que renglon esta
+C 0x24B8 ULTIMO: el ultimo renglon
+C 0x24BB ELECCION: el renglon, con el bit 7 si es el segundo boton
+C 0x24C0 ELECCION: el renglon, con el bit 7 si es el segundo boton
+C 0x24C7 el numero, en 16 bits
+C 0x24C9 X e Y del cursor
+C 0x24CC la entrada que toca
+C 0x24E8 que casillas: Once espacios
+C 0x24EB cuantas 11
+C 0x24EE p_pinta_fila: B casillas de DE en HL
+C 0x24F6 filas que hay que borrar
+C 0x24F9 es cero?
+C 0x24FC uno menos
+C 0x24FD filas que hay que borrar
+C 0x2502 MENU_ESTADO, a cero
+C 0x2503 MENU_ESTADO: 0 escribir, 1 elegir, 2 borrar

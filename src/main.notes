@@ -1,0 +1,2843 @@
+# Notas a mano de MAIN.COM
+B 0x4000 ===== Puertas fijas: por aqui llaman los otros programas a las rutinas de este =====
+L 0x4000 p_musica  Musica A
+L 0x4003 p_paleta_3  Paleta de 16 colores a tres bytes
+L 0x4006 p_apaga  Apaga la pantalla
+L 0x4009 p_enciende  Enciende la pantalla
+L 0x400C p_pinta_fila  B casillas de DE en HL
+L 0x400F p_pinta_casilla  La casilla A en HL
+L 0x4012 p_ruido  Ruido A
+L 0x4015 p_calla  Calla
+L 0x4018 p_borra_pantalla  Borra la pantalla
+L 0x401B p_registro  Registro C del VDP = B
+L 0x401E p_borra_sprites  BIOS CLRSPR
+L 0x4021 p_a_vram  BC bytes de HL a la VRAM en DE
+L 0x4024 p_color  Color D = A (rojo y azul) y E (verde)
+L 0x4027 p_graba  Graba la partida
+D 0x402A 0x4080 hueco_1  Sin usar: ceros. En el volcado arreglado, los cinco primeros son `call 452A / ei / ret`
+B 0x4080 ===== Arranque: COMMAND.COM entra por 0x6AA6 y, pasada la comprobacion del disco, llega aqui =====
+L 0x4080 arranca  Prepara la pantalla, las variables y la interrupcion
+C 0x4086 color de letra, fondo y borde
+C 0x4089 sin sonido al apretar una tecla
+C 0x4097 0x629 bytes a cero: todas las variables
+L 0x40A8 calla_y_sigue  Este byte lo escribe la comprobacion del disco: CDh (call) si ha ido bien; C3h (jp) si no, y entonces el `ret` de 4B25 no tiene a donde volver
+C 0x40AC al bucle principal
+L 0x40AF interrupcion  En cada cuadro (H.TIMI), si la etapa ya esta cargada: color de fondo, fundidos, relampagos, musica, azar y botones
+C 0x40B7 con el disco leyendo no se toca nada
+C 0x40CD el registro R, de 0 a 127...
+C 0x40CF sin el bit 7
+C 0x40D5 ...doblado a 0-99: es el dado de todo el juego
+C 0x40E8 fila 8: flechas y espacio
+C 0x40EB una tecla apretada da 0 en su bit: se da la vuelta
+C 0x40FC la flecha de la derecha
+C 0x4100 arriba, abajo, izquierda y espacio, a su sitio
+C 0x410F fila 6: F1 y GRAPH
+C 0x4115 solo esas dos
+C 0x4118 F1 va al bit 6: la ventana de los numeros
+C 0x411A GRAPH va al bit 5: el segundo boton
+C 0x412F si no hay ninguna tecla, se mira el mando 1
+C 0x4133 el mando 1, en el registro 15 del PSG
+C 0x413A y se lee en el 14
+C 0x413F arriba, abajo, izquierda, derecha y dos botones
+C 0x4146 los que no estaban apretados en el cuadro anterior
+L 0x4152 interrupcion_sale  Repone los registros y el gancho que habia
+L 0x415E gancho_viejo  Los cinco bytes que estaban en H.TIMI: el arranque los guarda aqui y se ejecutan al salir
+B 0x4164 ===== El bucle principal: una vuelta por cuadro =====
+L 0x4164 bucle  Si la etapa no esta cargada, la carga; si lo esta, le da un turno
+C 0x4164 espera a la interrupcion
+C 0x417D FILINT.COM: los ficheros de la etapa
+L 0x4183 turno  Reparte por la etapa: 0 titulo, 2 escena entre fases, 9 batalla final, 10 final; las demas son fases
+L 0x41A2 turno_titulo  TISOFT.COM
+L 0x41A8 turno_escena  SISOFT.COM
+L 0x41AE turno_final  EDSOFT.COM
+L 0x41B4 turno_batalla  M8SOFT.COM
+L 0x41BA otra_vuelta  A la siguiente
+L 0x41BD pon_borde  Pone el color de fondo y borde que se haya pedido (R#18)
+C 0x41CB R#18: ajuste de la pantalla
+L 0x41D0 pon_borde_nada  Nada que poner
+L 0x41D1 sprites_a_vram  Los 32 sprites, de la copia en RAM a la VRAM (0x6E00)
+L 0x41DE carga_partida  Si se ha elegido "Continuar", lee SVDATA.COM y entra en la fase guardada
+C 0x41E3 SVDATA.COM, a partir de FASE
+C 0x41E9 solo valen de la 2 a la 6...
+C 0x41F3 ...la etapa es una mas que la fase, porque la 2 es la escena de SISOFT
+L 0x41F8 empieza_de_cero  Una partida de la fase 1 o de la 7 no se continua: se empieza en la 1, desde el principio
+L 0x4203 letrero_cargando  "FICHEROS CARGANDOSE" mientras se lee el disco
+C 0x420B el color 12, gris
+C 0x4214 las dos rayitas de encima de las letras
+D 0x4233 0x423E t_letrero_cargando  Las casillas del letrero: "Fairu o rodochu desu"
+L 0x423E puertos_vdp  Mira en la BIOS (0x0007) en que puertos esta el VDP y los apunta
+L 0x425F latido_fondo  Cambia despacio el color 7 cuando lo pide FONDO_MODO: apagado, medio y vivo
+C 0x4262 solo si esta en marcha (FFh)
+L 0x4289 latido_enciende  Empieza a contar 25 cuadros
+L 0x4299 latido_espera  Descuenta
+L 0x42AA latido_medio  Ida y vuelta entre dos colores
+L 0x42BC latido_vivo  El otro
+L 0x42CD latido_vivo_2  El tercero
+L 0x42D7 color_7  El color 7, con la fila A de la tabla
+D 0x42FA 0x4303 t_color_7  Rojo, verde y azul: apagado, medio y vivo
+L 0x4303 parpadeo_paleta  Doce cambios de paleta seguidos: los relampagos del titulo
+C 0x4310 son doce
+L 0x4320 parpadeo_pon  Pone la que toca
+L 0x4325 parpadeo_acaba  Se acabo
+L 0x432B paleta_n  Una de tres paletas, por la tabla
+D 0x4338 0x433E t_paletas  Las rutinas de las tres
+L 0x433E paleta_noche  La del titulo entera
+L 0x434C paleta_rayo_1  Solo del color 11 en adelante
+L 0x435A paleta_rayo_2  Solo del 8 en adelante
+L 0x4368 paleta_a_vdp  La copia, al VDP
+D 0x436F 0x439F p_noche  Dieciseis colores, a tres bytes: rojo, verde y azul
+D 0x439F 0x43A8 p_rayo  Tres colores claros
+B 0x43A8 ===== El VDP y la BIOS =====
+L 0x43A8 vram_para_escribir  Prepara la direccion HL de la VRAM; la mitad de los 128 KB la dice PAGINA
+C 0x43BE los bits 14-16, al registro 14
+C 0x43C4 los ocho de abajo
+C 0x43C8 y los seis de arriba, con el bit 6: escribir
+L 0x43D2 graba  Graba la partida en SVDATA.COM (FILINT.COM 0x3903), sin musica mientras tanto
+C 0x43DF A = 0 si ha ido bien
+L 0x43EC enciende  BIOS ENASCR: enciende la pantalla
+L 0x4404 apaga  BIOS DISSCR: apaga la pantalla
+L 0x441C registro_vdp  Registro C del VDP = B
+C 0x4422 el bit 7 dice que es un registro
+L 0x4427 lee_vram  Un byte de la VRAM, de HL a A (NRDVRM)
+L 0x443F color_borde  Registro 7 del VDP = A
+L 0x4447 fila_teclado  Lee la fila A del teclado
+C 0x4448 el puerto C del 8255: se respeta la mitad de arriba
+L 0x4452 psg  Registro A del PSG = E
+L 0x445A lee_psg  Lee el registro A del PSG
+L 0x445F engancha  Guarda lo que hay en H.TIMI y pone un salto a 0x40AF
+C 0x446B C3h: `jp`
+L 0x4478 desengancha  Lo contrario
+L 0x4486 borra_sprites  BIOS CLRSPR
+L 0x44A0 a_vram  BC bytes de HL a la VRAM en DE, en la mitad baja
+L 0x44BB a_vram_byte  Uno mas
+L 0x44CE color_bios  BIOS CHGCLR
+L 0x44D5 modo_a_mano  R#0 = 4 y R#1 = 70h
+L 0x44E3 pon_modo  SCREEN 5 y los registros a mano: tabla de sprites en 0x6E00 y sus dibujos en 0x7000
+C 0x44E5 modo 5: 256 x 212, 16 colores
+C 0x44E8 R#2 = 1Fh: se ve la pagina 0
+C 0x44EF R#0 = 6: SCREEN 5
+C 0x44F6 R#1 = 22h: apagada, con interrupcion y sprites de 16 x 16
+C 0x44FD R#9 = 80h: 212 lineas
+C 0x4504 R#5 = DFh: los atributos de los sprites, en 0x6E00
+C 0x450B R#11 = 0
+C 0x4512 R#6 = 0Eh: los dibujos de los sprites, en 0x7000
+C 0x4519 R#7 = 0: borde negro
+L 0x4521 registro_bios  BIOS WRTVDP
+D 0x4528 0x452A dos_ret  Dos `ret` que no usa nadie
+L 0x452A bios  Llama a la BIOS (CALSLT): la direccion va en IX
+C 0x452A la ranura de la BIOS (EXPTBL)
+L 0x4531 copia_vdp  Orden HMMM/LMMM del VDP: copia un rectangulo de la VRAM, con SX, SY, DX y DY en 0xF562 y ANCHO x ALTO
+C 0x4531 SX
+C 0x4543 SY
+C 0x4555 DX
+C 0x4567 DY
+C 0x4579 ancho
+C 0x4589 alto
+C 0x4599 de izquierda a derecha y de arriba abajo
+C 0x45A0 D0h: HMMM, copia por bytes
+L 0x45A8 registro_puerto  Lo mismo que registro_vdp, por los puertos apuntados
+L 0x45B2 copia_bloque_bios  BIOS 0x0062: cambia el color
+L 0x45B9 modo_bios  BIOS CHGMOD
+L 0x45C0 colores_sprite  Los 16 colores de linea del sprite A, segun el dibujo que lleva
+C 0x45C4 la tabla de colores de los sprites
+C 0x45D5 el color va por el numero del dibujo
+B 0x45EC ===== Casillas de 8 x 8: todo lo que se ve se pinta copiando casillas de una pagina de la VRAM a otra =====
+L 0x45EC pinta_casilla  Copia la casilla A a la direccion HL de la pantalla
+L 0x460C origen_casilla  De que sitio de la VRAM sale la casilla A: 32 por fila, y la tanda la dice TANDA
+C 0x460E las tres de arriba: la fila
+C 0x4611 la columna
+C 0x4634 a que altura empieza la tanda
+D 0x4648 0x4668 t_columnas  La X de cada una de las 32 columnas
+D 0x4668 0x4678 t_filas  La Y de cada una de las ocho filas
+D 0x4678 0x4690 t_tandas  Las doce tandas de 256 casillas: de 64 en 64 lineas de la VRAM
+L 0x4690 destino_casilla  A donde va: HL es la direccion en SCREEN 5
+C 0x46A2 para pintar en la otra pagina, 512 lineas mas
+L 0x46B4 destino_casilla_x  La X
+L 0x46BB pinta_fila  B casillas seguidas: los numeros en DE, el sitio en HL
+L 0x46C8 pinta_fila_casilla  Una mas
+C 0x46DC cuatro bytes: ocho puntos
+B 0x46F1 ===== La paleta =====
+L 0x46F1 pon_paleta  Los 16 colores de HL (dos bytes por color), y una copia en PALETA
+C 0x46FA desde el color 0
+C 0x46FC R#16
+C 0x4700 son 16
+L 0x470A pon_paleta_color  Uno mas
+L 0x4722 pon_colores  Desde el color D, los de HL hasta el FFh
+L 0x4744 pon_colores_uno  Uno mas
+L 0x475D pon_colores_fin  Acaba
+L 0x4761 pon_paleta_3  Los 16 colores de HL, a tres bytes: rojo, verde y azul
+L 0x477A pon_paleta_3_color  Uno mas
+C 0x477F el rojo, a la mitad de arriba
+L 0x479E pon_color  El color D: A = rojo y azul, E = verde
+L 0x47CC espera_cuadros  Espera HL cuadros
+L 0x47CD espera_cuadros_uno  Uno mas
+L 0x47D5 borra_pantalla  27 filas de casillas vacias
+L 0x47DF borra_pantalla_fila  Una mas
+D 0x47F2 0x4814 t_fila_vacia  Una fila vacia
+L 0x4814 pinta_pantalla_vieja  Pinta un rectangulo de casillas con otro metodo, copiando desde la RAM. No la llama nadie
+L 0x4858 pinta_casilla_vieja  La casilla A, ocho lineas de cuatro bytes, a la VRAM. Solo la llama la anterior
+L 0x48AA ensenya_dibujo  Copia el dibujo montado aparte (144 x 112 puntos) a la pantalla de un golpe
+C 0x48B4 empieza en la linea 368
+C 0x48C1 X e Y = 16
+C 0x48C9 144 puntos de ancho
+C 0x48CE 112 de alto
+B 0x48DC ===== Las figuras: se montan con sprites de 16 x 16 =====
+L 0x48DC pon_figura  Monta la figura de FIGURA_DIR y sus colores
+L 0x48EB monta_figura  Lee la ficha: X, Y, filas y columnas y los numeros de los dibujos (FFh acaba, FEh otro trozo)
+L 0x4906 monta_figura_trozo  Un trozo mas
+L 0x4911 monta_figura_uno  Un sprite mas; el 0 es un hueco
+L 0x493D monta_figura_siguiente  El siguiente numero
+C 0x494F 16 puntos a la derecha
+C 0x495D fila nueva: 16 puntos abajo
+L 0x4972 monta_figura_otro  FEh: sigue otro trozo de la ficha
+L 0x4976 monta_figura_acaba  FFh: se acabo
+L 0x4977 sitio_figura  La X y la Y, de casillas a puntos
+C 0x4982 16 puntos de margen
+C 0x4995 la Y del sprite va una linea por encima
+L 0x499B numero_dibujo  Cada sprite estrena un dibujo de 16 x 16
+L 0x49A7 colores_figura  Los colores de la figura, detras de sus numeros
+L 0x49B1 dibujo_a_vram  Copia el dibujo de 16 x 16 a la tabla de sprites
+C 0x49B4 de que tanda sale
+L 0x49D6 dibujo_columna  La X de donde sale
+L 0x49DA dibujo_fila  Y la Y
+L 0x49E4 dibujo_fila_resta  Cuatro por linea
+L 0x49EB dibujo_destino  A donde va
+L 0x4A34 dibujo_sale  Hecho
+D 0x4A39 0x4A51 t_dibujos_origen  A que altura de la VRAM empieza cada tanda de dibujos
+D 0x4A51 0x4A73 t_dibujos_destino  A que altura van, de ocho en ocho
+L 0x4A73 colores_dibujo  Copia sus colores de linea
+D 0x4AF5 0x4B25 t_colores_origen  Donde estan los colores de cada tanda
+B 0x4B25 ===== La musica: tres canales del PSG, y otros tres de ruidos encima =====
+L 0x4B25 borra_musica  Calla y pone a cero los tres canales
+L 0x4B33 calla  Calla los tres canales del PSG
+C 0x4B34 R#7: mezclador
+C 0x4B39 BFh: tonos y ruidos cerrados
+L 0x4B40 musica  Empieza la musica A: tres canales, de la tabla de 0x7800
+C 0x4B48 seis bytes por musica: tres direcciones
+L 0x4B62 suelta_musica  Que la interrupcion vuelva a tocar
+L 0x4B69 prepara_canal  Pone un canal en el principio de su partitura
+L 0x4BA0 ruido  Suelta el ruido A: tres partituras, de la tabla de 0x9AB4
+L 0x4BC5 prepara_ruido  Pone la partitura del ruido en un canal
+L 0x4BD0 toca  En cada cuadro: los tres canales de la musica, los ruidos encima, y todo al PSG
+C 0x4BDB el mezclador, cerrado; cada canal abre lo suyo
+C 0x4C03 once registros: tonos, ruido, mezclador y volumenes
+L 0x4C09 toca_registro  Uno mas
+L 0x4C12 toca_canal  Un cuadro de un canal de musica
+L 0x4C15 toca_canal_nota  Si la nota se ha acabado, la siguiente
+C 0x4C30 de F0h en adelante son ordenes
+L 0x4C39 nota_nueva  Nota y duracion
+C 0x4C3D la nota 0 es silencio
+L 0x4C48 nota_tono  La mitad de abajo es la nota; la de arriba, la octava
+L 0x4C61 nota_octava  Una octava mas: la mitad del periodo
+L 0x4C67 nota_volumen  Empieza la forma del volumen (el instrumento)
+L 0x4C83 nota_sigue  Un cuadro menos
+L 0x4C87 canal_al_psg  El tono y el volumen de este cuadro, a la copia del PSG
+C 0x4CA3 FFh: la forma se queda en el ultimo valor
+C 0x4CAA menos lo que baja el canal
+L 0x4CAE canal_volumen  Y no baja de cero
+L 0x4CB8 canal_pon  Sin tono, volumen cero
+L 0x4CCA canal_mezcla  Abre tono o ruido
+L 0x4CD5 orden_musica  Salta a la orden F0h-FFh
+C 0x4CE5 la direccion, a la pila, y `ret` salta a ella
+D 0x4CE7 0x4D07 t_ordenes_musica  Las 16 ordenes de la musica
+L 0x4D07 m_instrumento  F0 n: forma del volumen
+L 0x4D0B m_volumen  F1 n: volumen del canal
+L 0x4D16 m_ruido  F2 n: tono del ruido
+L 0x4D1B m_mezcla  F3 n: tono (bit 0) y ruido (bit 1)
+L 0x4D1F m_nada  F4 a F8: no hacen nada
+L 0x4D20 m_llama  F9 dir: toca un trozo y vuelve
+L 0x4D33 m_vuelve  FA: vuelve
+L 0x4D40 m_salida  FB n dir: a la vuelta n del bucle, salta. Ninguna partitura la usa
+L 0x4D4B m_sigue_en  FC dir: sigue en otro sitio, y pone las vueltas a cero
+L 0x4D51 m_repite  FD n dir: repite n veces. Ninguna partitura la usa
+L 0x4D57 m_repite_otra  Una vuelta mas
+L 0x4D5B m_salta  La direccion que viene detras
+L 0x4D67 m_no_salta  Se salta la direccion
+L 0x4D71 m_desde_el_principio  FE: vuelve a empezar
+L 0x4D7D m_vueltas_cero  Sin vueltas dadas
+L 0x4D82 m_acaba  FF: el canal se calla
+L 0x4D87 toca_ruido  Un cuadro del ruido, que tapa lo que toque la musica en ese canal
+C 0x4D8E dos ceros: no hay ruido
+C 0x4D93 FFh en el segundo byte: se acabo
+L 0x4D9F ruido_nota  F0, F1 y F2 son ordenes; lo demas, el periodo del tono
+L 0x4DE8 ruido_grano  F0 n: tono del ruido blanco
+L 0x4DEE ruido_mezcla  F1 n: tono o ruido
+L 0x4DF4 ruido_volumen  F2 n: volumen
+L 0x4DF8 ruido_sigue  Otra orden en el mismo cuadro
+L 0x4E02 abre_canal  Abre o cierra tono y ruido de un canal en el mezclador
+L 0x4E17 abre_a_tono  Cierra el tono del canal A
+L 0x4E19 abre_a_ruido  Y el ruido
+L 0x4E21 cierra_a_ruido  Cerrado
+L 0x4E25 abre_b  Canal B
+L 0x4E2E cierra_b_tono  Cerrado
+L 0x4E30 abre_b_ruido  Y el ruido
+L 0x4E38 cierra_b_ruido  Cerrado
+L 0x4E3C abre_c  Canal C
+L 0x4E45 cierra_c_tono  Cerrado
+L 0x4E47 abre_c_ruido  Y el ruido
+L 0x4E4F cierra_c_ruido  Cerrado
+L 0x4E51 abre_guarda  Lo apunta
+L 0x4E53 pon_psg  Registro A del PSG = E
+D 0x4E5B 0x4E73 t_notas  El periodo de las doce notas de la octava mas baja
+D 0x4E73 0x4E85 t_formas  Las nueve formas de volumen
+D 0x4E85 0x4FB2 formas  El volumen cuadro a cuadro, hasta un FFh
+B 0x4FB2 ===== Las dos tareas: el bucle principal y el interprete de guiones se turnan =====
+L 0x4FB2 cede  Deja el sitio a la otra tarea: guarda los registros en su pila y cambia a la de la otra
+C 0x4FBD las pilas se cambian
+L 0x4FC3 turno_fase  Un turno de una fase: el guion y todo lo que corre a la vez (textos, menus, figuras, retrato)
+C 0x4FDF la figura 1
+C 0x4FE6 la figura 2
+C 0x4FFF la pantalla se enciende cinco cuadros despues de pedirla
+L 0x5003 turno_guion  Le cede el turno al guion; la primera vez, lo pone en marcha
+L 0x501A empieza_guion  Prepara su pila y el principio de la fase
+C 0x502D el primer byte del guion es el numero de la fase
+L 0x5056 lista_de_escenas  Recorre la lista de la fase
+L 0x5059 fase_acabada  Al volver de la lista: la etapa siguiente
+L 0x506D fase_acabada_espera  Y espera a que el bucle principal la cargue
+L 0x5073 vuelve_de_la_batalla  Se ha perdido la batalla final: la voz del cielo, y otra vez la fase 7 desde el tercer guion
+L 0x509B partida_continuada  Entra en el guion guardado
+C 0x50BC 50h o 4Fh en la primera orden: ese guion ya no se repite
+L 0x50C8 partida_continuada_sigue  Antes, el camino desde Ura-Koya
+L 0x50DF borra_variables  Las 99 variables de la fase, y las figuras
+L 0x50E5 borra_variables_una  Una mas
+C 0x50FB FFh: no hay figura
+L 0x5104 escenas  La lista: numeros de escena y direcciones de guion, y el 00FFh acaba
+L 0x5108 escenas_siguiente  Lo siguiente de la lista
+C 0x510F menos de 256: es un numero de escena
+C 0x5117 FFh: se acabo la fase
+L 0x511B corre_guion  Corre un guion; si vuelve porque ha muerto, se pasa por Ura-Koya y se sigue donde se estaba
+C 0x5136 en la fase 7 es otra cosa
+L 0x5153 corre_guion_ura_koya  El tercer guion de la lista: Ura-Koya y el viaje
+L 0x515D muere_en_la_fase_7  Vida 80, ki 50, y la lista desde el segundo guion
+B 0x5170 ===== El interprete de guiones: 93 ordenes de un byte. El guion va en DE, y su pila en IX e IY =====
+L 0x5170 interpreta  Corre el guion HL... hasta su orden 02
+L 0x5173 orden_siguiente  Lee el numero de la orden y salta a su rutina
+C 0x517F por la tabla
+C 0x5188 si la escena ha acabado de golpe, se sale
+L 0x518C salta_a_hl  Para que la orden vuelva aqui con un `ret`
+D 0x518D 0x5247 t_ordenes  Las 93 rutinas de las ordenes
+L 0x5247 o_fundido  Orden 5B: aclara los colores 2 a 10 uno a uno
+L 0x524E o_fundido_color  El siguiente
+L 0x5269 o_color  Orden 5C color, rojo y azul, verde
+L 0x5283 o_funde_a_negro  Orden 5A: los colores se apagan uno a uno, y espera a que acabe
+L 0x528E o_graba  Orden 4B: graba; si no se puede, dice que se quite la proteccion del disco
+D 0x52A4 0x52E8 t_no_graba  El aviso
+L 0x52E8 o_espera  Orden 3D n: espera n cuadros
+L 0x52EC espera_b  Cede el turno B veces
+L 0x52F2 o_salta_dos  Orden 3F: se salta dos bytes. No la usa ningun guion
+L 0x52F9 o_direccion  Orden 33: espera una direccion del mando (0-3) o el segundo boton (4)
+L 0x5306 o_direccion_arriba  Arriba: 0
+L 0x5310 o_direccion_abajo  Abajo: 1
+L 0x531A o_direccion_izquierda  Izquierda: 2
+L 0x5324 o_direccion_derecha  Derecha: 3
+L 0x532E o_direccion_nada  Todavia nada
+L 0x5334 o_suena  Orden 31 n: musica o ruido n
+L 0x5339 o_suena_a  Orden 32: el del acumulador. No la usa ningun guion
+L 0x533E suena  0 es silencio; FFh, la ultima musica; hasta 10, musicas; hasta 22h, ruidos; FEh, cortar
+L 0x5345 suena_vuelve  FFh: la que sonaba antes
+L 0x534E suena_apunta  Las musicas de fondo se apuntan para poder volver
+L 0x5360 suena_ya  Lo toca
+L 0x536E suena_reparte  Segun el numero
+L 0x5383 suena_corta  FEh: borra la musica
+L 0x5387 suena_25  El ruido 26
+L 0x538D suena_23  El ruido 25
+L 0x5393 suena_ruido  Los ruidos empiezan en el 11
+L 0x539D suena_musica  Las musicas, en el 1
+L 0x53A2 o_pantalla_a  Orden 24: la pantalla del acumulador
+L 0x53A7 o_pantalla  Orden 09 nn: cambia de pantalla
+L 0x53AB pantalla  Quita las figuras y pide la pantalla
+L 0x53D4 pide_pantalla  La pide y espera a que este pintada
+L 0x53E4 pantalla_apaga  FFh: solo la apaga
+L 0x53E8 apaga_ya  Apaga sin encender despues
+L 0x53F2 enciende_luego  Que se encienda dentro de cinco cuadros
+L 0x53F8 o_parpadeo_si  Orden 58: que la figura parpadee sola
+L 0x53FE o_figura_quieta  Orden 37: la figura mueve la boca con el texto
+L 0x540B o_figura_calla  Orden 38: deja de moverla
+L 0x541A o_figura_2_habla  Orden 39: lo mismo con la segunda. No la usa ningun guion como orden suelta
+L 0x5423 o_figura_2_calla  Orden 3A
+L 0x5428 o_figura  Orden 25 n: pone una figura encima de la pantalla
+L 0x5433 o_figura_pon  La apunta
+L 0x5438 o_figura_a  Orden 26: la del acumulador
+L 0x543D o_figura_barca  Figura FDh: la barca que cruza
+L 0x5444 o_figura_remolino  Figura FCh: el remolino del mar
+L 0x544F o_figura_2  Orden 34 n: una segunda figura
+L 0x5457 o_figura_2_a  Orden 35: la del acumulador. No la usa ningun guion
+L 0x545C o_quita_figuras  Orden 28: las quita y vuelve a pintar la pantalla
+L 0x5470 o_quita_figura_2  Orden 36: quita la segunda
+L 0x5475 repinta  La pantalla otra vez, con las figuras que queden
+L 0x5491 repinta_figura  Pone la primera
+L 0x5499 repinta_figura_2  Y la segunda
+L 0x54A7 esconde_sprites  Los 32 sprites, fuera de la pantalla (Y = E0h)
+L 0x54B0 esconde_sprites_uno  Uno mas
+L 0x54B9 o_texto  Orden 00 dir: escribe un texto y espera a que acabe
+L 0x54CA o_menu  Orden 01 dir y una direccion por renglon: abre un menu y sigue donde diga el que se elija
+C 0x54DE bit 7: se ha apretado el segundo boton
+C 0x54EB sin menu al que volver, empieza el guion
+L 0x54F1 o_menu_elegido  Deja en la pila este menu, para volver a el
+L 0x5506 o_sitio  Orden 29: apunta el acumulador en SITIO, que no lee nadie
+L 0x550D o_nombre  Orden 2A: el nombre del enemigo que se escribira
+L 0x5514 o_mapa_mar  Orden 44: el mapa del mar, con la posicion parpadeando
+L 0x5537 mapa_mar_pinta  Las casillas y la posicion
+C 0x5540 24 menos la casilla: el mapa del mar se guarda al reves
+L 0x5552 parpadea_posicion  La pinta y la borra hasta que se apriete un boton
+L 0x5566 espera_boton_30  Medio segundo, o un boton
+L 0x5568 espera_boton_30_uno  Un cuadro mas
+L 0x5575 sitio_mapa  De casilla del mapa (7 por fila) a direccion de la pantalla
+L 0x557A sitio_mapa_fila  Divide entre siete
+L 0x5584 sitio_mapa_baja  16 lineas por fila
+L 0x558E sitio_mapa_columna  16 puntos por columna
+L 0x5591 sitio_mapa_ya  Hecho
+L 0x5592 pinta_mapa_n  Pinta las casillas de un piso
+L 0x55A2 pinta_mapa_casilla  Una mas, hasta un numero negativo
+D 0x55B0 0x55B8 t_pisos  Las casillas que tiene cada piso de la piramide
+D 0x55B8 0x55EA piso_1  El primero: las 49
+D 0x55EA 0x5604 piso_2  El segundo: 25
+D 0x5604 0x560E piso_3  El tercero: 9
+D 0x560E 0x5610 piso_4  El cuarto: una
+L 0x5610 pinta_marca  Un cuadro de 16 x 16
+L 0x563C borra_marca  Y lo borra
+L 0x5668 o_mapa_visto  Orden 43: el mapa del piso, solo lo que se ha pisado
+L 0x5681 mapa_visto_casilla  Una mas
+L 0x5690 mapa_visto_siguiente  Hasta 49
+L 0x56AA o_mapa_entero  Orden 45: el mapa del piso entero (el mandala)
+L 0x56CF o_marca_mapa  Orden 41: apunta que se ha pisado esta casilla en este piso
+L 0x56DF bit_del_piso  Un bit por piso
+L 0x56E6 bit_del_piso_rueda  Hasta el suyo
+L 0x56EB o_senyala  Orden 40: un puntero por la pantalla; al apretar, deja en el acumulador que casilla se ha senyalado (9 por fila, de la 1 a la 63)
+C 0x56FC el puntero, abajo del todo de los sprites
+C 0x571B nueve por la fila, mas la columna
+C 0x573E fuera de la pantalla
+L 0x5748 mueve_puntero  Un punto por cuadro, hasta que se aprieta
+C 0x575B por la tabla de las direcciones
+L 0x576B mueve_puntero_y  Da la vuelta entre 15 y 127
+L 0x5771 mueve_puntero_x  Y entre 15 y 159
+L 0x5781 mueve_puntero_x_limite  Da la vuelta
+L 0x5787 mueve_puntero_sigue  Otra vez
+D 0x578C 0x57AC t_puntero  Cuanto se mueve con cada combinacion de flechas
+L 0x57AC o_cara_0  Orden 2B: el retrato de siempre
+L 0x57B0 o_cara_1  Orden 2C: concentrado
+L 0x57B4 o_cara_2  Orden 2D: gritando
+L 0x57B8 o_cara_3  Orden 2E: preocupado
+L 0x57BC o_cara_4  Orden 2F: con la boca abierta
+L 0x57BE pon_cara  La pinta si no es la que hay
+L 0x57D2 o_cara_golpe  Orden 59: la del golpe, un segundo, y vuelve
+L 0x57E4 o_habla  Orden 3B: el retrato mueve la boca con el texto
+L 0x57ED o_calla  Orden 3C: deja de moverla
+L 0x57FF o_nada_57  No hace nada
+L 0x5800 o_nada_48  No hace nada. No la usa ningun guion
+L 0x5801 o_nada_51  No hace nada
+L 0x5802 o_desliza  Orden 4A: las figuras se corren a los lados, y espera
+L 0x5809 o_relampago  Orden 49: ocho parpadeos del borde
+L 0x580B o_relampago_uno  Uno mas
+C 0x580B 44h: ajuste de la pantalla, corrida
+L 0x582B o_remolino  Orden 47: el remolino se mueve solo
+L 0x5831 o_nada_46  No hace nada. No la usa ningun guion
+L 0x5832 o_nada_54  No hace nada
+L 0x5833 o_destello  Orden 52: seis destellos, el conjuro de Indra
+L 0x583A o_destello_largo  Orden 53: veintitres, el de Fudo
+L 0x583F o_destello_espera  Hasta que acabe
+L 0x5847 o_marco  Orden 55: vuelve a pintar el retrato y su paleta
+L 0x5855 o_suma_o_resta  Orden 23 v: mas o menos la variable, a cara o cruz
+L 0x5862 o_mas_variable  Orden 11 v
+L 0x5865 suma_b  Sin pasar de 255
+L 0x586D suma_b_guarda  Lo guarda
+L 0x586F o_mas  Orden 12 n
+L 0x5875 o_menos_variable  Orden 1F v
+L 0x5878 resta_b  Sin bajar de 0
+L 0x5885 o_menos  Orden 30 n
+L 0x588B o_varia  Orden 22: de 0 a 8 octavos del acumulador, al azar
+L 0x5893 o_varia_busca  Cuantos octavos salen
+L 0x589A o_varia_ya  Lo multiplica y divide entre ocho
+D 0x58B2 0x58BB t_octavos  Hasta que numero del dado sale cada octavo: 0 octavos el 36 %, 8 el 1 %
+L 0x58BB o_suerte  Orden 1E: el acumulador es un tanto por ciento; deja 1 si sale y 0 si no
+L 0x58CD o_suerte_no  No ha salido
+L 0x58CE o_suerte_ya  Deja el resultado
+L 0x58CF guarda_acumulador  En ACUMULADOR
+L 0x58D3 o_azar  Orden 56: un numero al azar menor que el acumulador
+L 0x58D9 o_azar_resta  Resta hasta que no llega
+L 0x58DF o_por_variable  Orden 16 v. No la usa ningun guion
+L 0x58E2 por_a  Multiplica, sin pasar de 255
+L 0x58ED o_por  Orden 17 n
+L 0x58F2 multiplica  A x L
+L 0x58FF multiplica_16  HL x DE, sumando y doblando
+L 0x5906 multiplica_16_bit  Un bit mas
+L 0x590D multiplica_16_dobla  Dobla
+L 0x5915 o_tabla  Orden 18 dir: el byte de la tabla que dice el acumulador
+L 0x5928 o_apila  Orden 14: guarda el acumulador en la pila del guion
+L 0x5931 o_desapila  Orden 15: lo recoge
+L 0x593A o_y_variable  Orden 20 v. No la usa ningun guion
+L 0x593D y_a  Los bits que tienen los dos
+L 0x5943 o_y  Orden 21 n
+L 0x5948 o_lee  Orden 0F v: el acumulador es la variable
+L 0x594F o_numero  Orden 10 n: el acumulador es n
+L 0x5956 o_guarda  Orden 13 v: la variable es el acumulador
+L 0x5961 o_mas_sin_tope  Orden 4D v: suma dando la vuelta
+L 0x5964 mas_sin_tope  Suma
+L 0x596A o_mas_sin_tope_n  Orden 4E n. No la usa ningun guion
+L 0x596F o_nada_50  No hace nada: al volver a entrar en un guion que empieza asi, se pasa al siguiente
+L 0x5970 o_llama_2  Orden 4F: como la 05
+L 0x5973 o_acaba  Orden 4C: corta el guion entero, porque Kujaku ha muerto
+L 0x5979 o_segun_a  Orden 1B: sigue en la direccion que diga el acumulador
+L 0x597C salto_por_tabla  La entrada A de la tabla
+L 0x5987 o_salta  Orden 1A dir
+L 0x598C o_si_a_es  Orden 19 n dir
+L 0x599A o_si_fase_es  Orden 3E n dir
+L 0x59A8 o_ve_y_vuelve  Orden 0C dir: deja en la pila por donde iba
+L 0x59B7 o_vuelve  Orden 0D
+L 0x59C2 o_pon_1  Orden 0A v: la variable es 1
+L 0x59CB o_si_1_haz  Orden 0B v: si la variable es 0 se salta cuatro bytes. No la usa ningun guion
+L 0x59D5 o_si_no_0  Orden 1C v dir
+L 0x59DF o_si_0  Orden 1D v dir
+L 0x59E9 o_fin  Orden 02: acaba el guion y vuelve a quien lo llamo
+C 0x59EC se salta la vuelta al interprete
+L 0x59EF o_repite  Orden 03: el guion, desde el principio
+L 0x59F6 o_segun_hasta  Orden 42: pares (hasta, direccion) con el acumulador
+L 0x5A05 o_segun_escena  Orden 04: lo mismo, con el numero de la escena
+L 0x5A14 o_llama  Orden 05 dir: corre otro guion y vuelve
+L 0x5A1E o_sigue_en  Orden 08 dir: cambia este guion por otro
+L 0x5A29 o_sigue_en_2  Orden 06: lo mismo. No la usa ningun guion
+L 0x5A2C o_nada_27  No hace nada. No la usa ningun guion
+L 0x5A2D o_fin_doble  Orden 07: acaba dos guiones. No la usa ninguno
+L 0x5A36 o_nada_0E  No hace nada. No la usa ningun guion
+L 0x5A37 dir_variable  De numero de variable a direccion: 0xCB9C + A
+L 0x5A40 abre_marco  Apunta en la pila del guion el marco anterior y donde empieza este
+L 0x5A5E cierra_marco  Recoge los dos
+L 0x5A7C pide_y_espera  Enciende la peticion HL y espera a que el bucle principal la apague
+L 0x5A7E pide_y_espera_uno  Un turno mas
+L 0x5A86 lee_variable  El siguiente byte es una variable: la deja en A
+L 0x5A8E lee_variable_b  Lo mismo, en B
+L 0x5A96 lee_palabra  Dos bytes del guion, en HL
+L 0x5AA1 lee_guion  El byte DE del guion: por debajo de 0x4800, en la VRAM (0x7680 + DE); de 0xAD00 en adelante, en la RAM (DE - 0x9000)
+C 0x5AA7 AD00h pasa a 1D00h: STDATA.COM
+L 0x5AB0 lee_guion_ram  Entre medias, tal cual
+L 0x5AB8 lee_guion_vram  VSDATn.COM esta en la VRAM
+B 0x5AC3 ===== Destellos: la paleta blanca, la negra y la de verdad por turnos =====
+L 0x5AC3 destello  En cada cuadro, si hay uno en marcha
+L 0x5ADF destello_blanco  Guarda la paleta y lo pone todo blanco
+L 0x5AE6 destello_vuelve  La repone
+C 0x5AF7 seis veces
+L 0x5B03 destello_largo  El de las llamas: rojo, y mas rapido
+L 0x5B12 destello_rojo  Guarda la paleta y lo pone todo rojo
+L 0x5B19 destello_rojo_vuelve  La repone
+C 0x5B2A veintitres veces
+L 0x5B36 todo_blanco  Los colores 1 a 15, blancos
+L 0x5B3A todo_blanco_uno  Uno mas
+L 0x5B49 todo_rojo  Los colores 1 a 15, rojos
+L 0x5B4D todo_rojo_uno  Uno mas
+L 0x5B5C guarda_paleta  Copia la paleta
+L 0x5B68 repone_paleta  Y la repone
+L 0x5B70 repone_paleta_uno  Uno mas
+B 0x5B86 ===== La pantalla de una fase: el retrato, la ventana y los menus =====
+L 0x5B86 pantalla_nueva  Borra y pinta el retrato
+L 0x5B90 pantalla_vacia  Borra, con la paleta del retrato
+L 0x5B9A pinta_retrato  Ocho filas de ocho casillas, abajo a la derecha
+L 0x5BBB pinta_retrato_fila  Una mas
+D 0x5BE8 0x5C28 t_retrato  Las 64 casillas del retrato
+D 0x5C28 0x5C29 t_retrato_sobra  Un cero
+D 0x5C29 0x5C49 p_retrato  La paleta del retrato y de las letras
+L 0x5C49 menu  Turno de los menus: escribir los renglones, mover el cursor o borrar
+L 0x5C8D menu_renglon  Donde va este renglon
+L 0x5CA6 menu_letra  La letra que toca
+C 0x5CC9 la rayita del dakuten va encima de la letra anterior
+L 0x5CDC menu_letra_pinta  La pinta
+L 0x5CF2 menu_renglon_fin  0Dh: renglon siguiente
+L 0x5D0F menu_escrito  Se acabo: el cursor, en el primero
+L 0x5D21 menu_cursor  Lo pinta
+D 0x5D31 0x5D41 t_menu_renglones  X e Y de cada renglon; F0h acaba
+L 0x5D41 menu_elige  Mueve el cursor y mira los botones
+L 0x5D99 menu_ultimo  Por arriba del primero, al ultimo
+L 0x5D9F menu_pon_cursor  Pinta el cursor en su sitio
+L 0x5DAE menu_aceptado  Primer boton: elegido
+L 0x5DCC menu_cancelado  Segundo boton: bit 7 de la eleccion
+L 0x5DDF sitio_cursor  A que altura va el cursor
+D 0x5DEF 0x5DFF t_cursor  X e Y del cursor en cada renglon
+L 0x5DFF menu_borra  Borra los renglones que se escribieron
+L 0x5E01 menu_borra_fila  Una fila mas
+L 0x5E1D menu_borrado  Hecho
+D 0x5E22 0x5E25 t_cursor_mueve  Lo que se mueve el cursor: nada, arriba y abajo
+D 0x5E25 0x5E30 t_menu_vacio  Once espacios
+B 0x5E30 ===== Los textos: una letra cada cuatro cuadros, o cada dos si se eligio "Rapido" =====
+L 0x5E30 texto  Turno de los textos
+L 0x5E40 texto_boton  Si espera un boton, lo mira
+L 0x5E59 texto_estado  0 empezar, 1 escribir, 2 cerrar, 3 borrar y cerrar
+L 0x5E70 texto_empieza  Borra la ventana
+L 0x5E88 texto_letra  La letra siguiente; algunas son ordenes
+C 0x5E8B `\`: el numero del acumulador
+C 0x5E90 `&`: el numero y "puntos"
+C 0x5E95 `$`: "danio"
+C 0x5E9A `A`: Kujaku
+C 0x5E9F `%`: el nombre del enemigo
+C 0x5EA4 `>`: deja de mover la boca
+L 0x5EAE texto_menor  `<`: el retrato mueve la boca
+L 0x5EB8 texto_parentesis_cierra  `)`: la figura deja de moverla
+L 0x5EC2 texto_parentesis_abre  `(`: la figura la mueve
+L 0x5ECC texto_corchete_cierra  `]`: lo mismo, la segunda figura
+L 0x5ED6 texto_corchete_abre  `[`
+L 0x5EE0 texto_llave  `{`: con un ruidito por letra
+C 0x5EE5 `@`: cambia de alfabeto
+C 0x5EF2 01h: espera un boton y acaba
+C 0x5EF6 02h: acaba solo, al cabo de un segundo
+C 0x5EFA 03h: acaba ya
+C 0x5EFF 0Ah: espera un boton y sigue en una ventana limpia
+L 0x5F0A texto_renglon  0Dh: dos renglones mas abajo, que uno es para las rayitas
+L 0x5F29 texto_alfabeto  El otro alfabeto: el que usa para los nombres
+L 0x5F33 texto_con_ruido  Un ruidito por letra
+L 0x5F3B texto_acaba  Espera un boton y borra; dentro de un inserto, vuelve al texto de fuera
+L 0x5F53 texto_vuelve  Vuelve
+L 0x5F66 texto_acaba_flecha  Con la flechita
+L 0x5F6D texto_acaba_solo  Un segundo, o medio con los mensajes rapidos
+L 0x5F86 texto_pagina  Espera un boton y borra la ventana
+L 0x5F96 texto_flecha  La flechita de abajo
+L 0x5FA2 borra_ventana  Ocho renglones de espacios
+L 0x5FA3 borra_ventana_renglon  Uno mas
+L 0x5FA9 borra_ventana_letra  Una mas
+L 0x5FC1 escribe_numero  El acumulador, en tres cifras
+L 0x5FC4 escribe_a  A, en tres cifras
+C 0x5FC6 centenas
+C 0x5FD0 decenas
+L 0x5FE0 escribe_cifra  Los ceros de delante, como espacios
+L 0x5FF3 escribe_cifra_ya  Ya ha salido una que no es cero
+L 0x5FFB divide  Cuantas veces cabe C en A
+L 0x5FFD divide_resta  Una mas
+L 0x6003 divide_ya  Y lo que sobra
+L 0x6005 inserta_puntos  El numero y "pointo"
+D 0x600F 0x6015 t_puntos  "Pointo", en casillas propias
+L 0x6015 inserta_danio  "Dameji"
+D 0x601C 0x6024 t_danio  "Dameji", en casillas propias
+L 0x6024 inserta_kujaku  "Kujaku"
+D 0x602B 0x6033 t_kujaku  "Kujaku"
+L 0x6033 inserta_enemigo  El nombre del enemigo, en el otro alfabeto
+L 0x603F inserta  Apunta por donde iba el texto y sigue en HL
+L 0x6050 texto_borra_y_acaba  Borra la ventana
+L 0x6053 texto_hecho  Apaga la peticion
+L 0x6058 escribe_letra  Pinta la letra A y avanza
+C 0x6068 en el otro alfabeto, 40h menos
+L 0x606B escribe_letra_pinta  Que casilla le toca
+C 0x6086 dakuten y handakuten
+L 0x608A escribe_marca  Van encima de la letra que se acaba de pintar
+L 0x609B escribe_letra_ya  La pinta
+C 0x60AA el ruido 0Bh
+L 0x60AF escribe_ritmo  Cuatro cuadros por letra, o dos
+L 0x60BF lee_texto  El siguiente byte del texto
+L 0x60CB sitio_renglon  El renglon A de la ventana
+D 0x60DC 0x60E4 t_renglones  La altura de los ocho renglones
+L 0x60E4 ventana_numeros  F1: ensenya vida, ki, ataque y defensa; otro boton la quita
+L 0x60F1 ventana_numeros_abre  Solo cuando hay un menu abierto
+L 0x6108 ventana_numeros_cierra  Con cualquier boton
+L 0x6116 escribe_numeros  Los cuatro numeros
+L 0x611E escribe_numeros_renglon  Uno mas
+L 0x6127 escribe_numeros_nombre  Su nombre, letra a letra
+L 0x6132 escribe_numeros_valor  Que variable es: el byte que cierra el nombre
+C 0x614B dos renglones mas
+L 0x6152 escribe_maximo  La vida, con la barra y la que se tiene al llegar a la fase
+D 0x6171 0x617F t_maximos  "20", "30"... "80": la vida de cada fase
+D 0x617F 0x61A1 t_nombres_numeros  "Tairyoku", "kiryoku", "kogekiryoku" y "bogyoryoku", cada uno con el numero de su variable detras
+D 0x61A1 0x62A1 t_letras  Que casilla es cada letra
+B 0x62A1 ===== Las pantallas: listas de casillas de MPDATn.COM (0x0400) =====
+L 0x62A1 pinta_pantalla  Si hay una pedida, la monta aparte y la ensenya de golpe
+C 0x62AF cada pantalla dice de que tanda de casillas es
+L 0x62CF pinta_pantalla_ya  Hecho
+L 0x62D4 pinta_pantalla_n  FFh repite la ultima
+L 0x62E4 pinta_pantalla_otra  La apunta
+C 0x62FA el bit 7 de la tanda: es a pantalla entera
+L 0x6302 pinta_pantalla_18  18 x 14 casillas, en la parte de la VRAM que no se ve
+L 0x630A pinta_pantalla_fila  Una fila mas
+L 0x632D pinta_pantalla_ensenya  La copia a la vista y pone su paleta
+D 0x6358 0x6378 p_negro_y_retrato  Los colores del dibujo a cero y los del retrato puestos: nada se ve mientras se copia
+L 0x6378 figura  Turno de una figura: pintarla casilla a casilla, o moverla
+L 0x63AC figura_capa  La capa quieta
+L 0x63C3 figura_capa_otra  FFh: hay mas
+L 0x63D5 figura_colores  Y sus colores
+L 0x63D9 figura_montada  Es de sprites: la monta
+L 0x63E1 figura_mueve  Las que se mueven: la boca cada 9 cuadros, los ojos cada 200
+L 0x6406 figura_ojos  Cada 200 cuadros, un parpadeo
+L 0x641C figura_otra  Y cada 20, la tercera
+L 0x6431 figura_mueve_3  La tercera capa
+L 0x6434 figura_mueve_3_trozo  Un trozo mas
+L 0x644B figura_mueve_3_fin  Se acaba
+L 0x6460 figura_boca  La capa de la boca
+L 0x6463 figura_boca_trozo  Un trozo mas
+L 0x647A figura_boca_fin  Se acaba
+L 0x648E figura_parpado  La capa de los ojos
+L 0x6491 figura_parpado_trozo  Un trozo mas
+L 0x64A8 figura_parpado_fin  Se acaba
+L 0x64BC ficha_figura  Busca la ficha de la figura en MPDATn.COM: tanda y direccion
+L 0x64DA salta_capas  Se salta las que no tocan
+L 0x64F1 salta_capas_2  En el otro orden
+L 0x64F8 salta_rectangulo_4  Con los cuatro bytes de su cabecera
+L 0x64FC salta_rectangulo  Sin ellos
+L 0x64FD salta_rectangulo_cuenta  Alto por ancho
+L 0x6503 salta_rectangulo_suma  Una fila mas
+L 0x6515 pinta_rectangulo_ficha  Pinta el rectangulo de casillas que viene
+L 0x6523 rectangulo_medidas  Ancho y alto, y los pinta
+L 0x6536 rectangulo_sitio  Fila y columna, a direccion de la pantalla
+L 0x6543 rectangulo_sitio_fila  Una fila mas
+L 0x6546 rectangulo_sitio_columna  Las columnas
+L 0x654D rectangulo_sitio_columna_una  Una mas
+L 0x655D pinta_rectangulo  Fila a fila
+L 0x6597 rectangulo_casilla  Una casilla: el 0 no se pinta; FEh y FFh son las que cambian
+L 0x65C3 casilla_boca  FFh: la boca cerrada y la abierta
+L 0x65D3 casilla_ojos  FEh: los ojos
+L 0x65E3 casilla_ninguna  Las que cambian, en esta capa no
+L 0x65EE casilla_segunda  La segunda de las dos
+L 0x65F9 casilla_primera  La primera
+L 0x6602 casilla_pinta  La pinta
+L 0x6614 casilla_salta  Se la salta
+L 0x661D colores_de_la_figura  Los colores que trae
+L 0x662C borra_dibujo  El rectangulo del dibujo, en negro
+L 0x6636 borra_dibujo_fila  Una fila mas
+D 0x6649 0x665D t_dibujo_vacio  Una fila vacia
+L 0x665D funde  Apaga un color cada dos cuadros
+L 0x6670 funde_color  El siguiente
+D 0x6683 0x6686 t_negro  Negro, y FFh
+L 0x6686 funde_acaba  Lo borra todo y repone la paleta
+L 0x66AF parpadeo_solo  La figura del deposito de cadaveres: algo brilla de vez en cuando
+L 0x66BF parpadeo_solo_espera  A veces
+C 0x66C5 uno de cada cuatro cuadros
+C 0x66D8 la casilla que brilla
+L 0x66E1 parpadeo_solo_apaga  Dos cuadros despues
+L 0x66EC parpadeo_solo_pinta  La casilla de siempre
+L 0x66FA parpadeo_solo_quita  Al dejar la pantalla
+L 0x6700 retrato_boca  El retrato mueve la boca mientras habla
+C 0x671A cada cinco cuadros
+L 0x6745 retrato_boca_pinta  Abierta o cerrada
+L 0x6754 retrato_boca_guarda  La cambia
+L 0x675A resto_retrato  Resto de codigo que no llama nadie: `ld a,2 / ld (CA92),a / ld a,(CCAC)`
+L 0x6762 retrato_boca_casillas  Las casillas de la boca de esa cara
+L 0x676B retrato_boca_fila  Dos por fila
+L 0x6784 entrada_de_tabla  La palabra A de la tabla DE
+L 0x678E retrato_quieto  Cierra la boca al acabar el texto
+L 0x6798 pinta_cara  Los ojos, las cejas y la boca de la cara CARA
+L 0x67C5 pinta_cara_boca  La boca, dos filas
+L 0x67E5 pinta_cara_cejas  Y las cejas
+D 0x67EE 0x67FA t_caras_ojos  Donde estan los ojos de cada cara
+D 0x67FA 0x6833 caras  Las casillas de las seis caras
+B 0x6833 ===== Escenas con movimiento propio =====
+L 0x6833 mar_abierto  Las olas y la barca que se mecen
+L 0x6850 mar_barca_1  La barca, en una postura
+L 0x6865 mar_barca_2  En la otra
+D 0x6881 0x6889 t_barca_2  Y y X de sus cuatro sprites
+L 0x6889 mar_barca_0  Vuelve a la primera
+D 0x68A0 0x68A4 t_barca_1  La Y de los cuatro
+L 0x68A4 esconde_4  Cuatro sprites, fuera
+L 0x68A9 esconde_4_uno  Uno mas
+L 0x68B2 mueve_4  Cuatro bytes, uno por sprite
+L 0x68B7 mueve_4_uno  Uno mas
+D 0x68C1 0x68F4 f_barca  La ficha de la barca y sus colores
+L 0x68F4 desliza  Corre las figuras ocho puntos cada segundo, cuatro veces: el barquero se aleja
+L 0x6920 desliza_todos  Los que queden
+L 0x6922 desliza_uno  Uno mas
+L 0x6932 desliza_acaba  Se acabo
+L 0x693B figura_corrida  Una figura que empieza 96 puntos a la derecha
+L 0x6953 pantalla_entera  Una pantalla de 32 x 26 casillas
+L 0x695B pantalla_entera_fila  Una fila mas
+L 0x695D pantalla_entera_casilla  Una casilla mas
+L 0x6980 remolino_solo  El remolino da vueltas: una figura distinta cada segundo
+L 0x698B remolino_solo_cambia  La siguiente de tres
+L 0x69AF remolino  Cambia de figura cada 15 cuadros
+L 0x69CC remolino_pon  La pone
+L 0x69DC barca_cruza  La barca de Midori: cruza hacia la izquierda un punto cada once cuadros
+L 0x6A08 barca_cruza_mueve  La mueve
+L 0x6A1E barca_cruza_uno  Un sprite mas
+D 0x6A30 0x6A46 f_barca_midori  Su ficha y sus colores
+D 0x6A46 0x6A86 s_puntero  Los dibujos del puntero (dos sprites de 16 x 16, el primero vacio)
+D 0x6A86 0x6AA6 c_puntero  Sus colores de linea
+B 0x6AA6 ===== La proteccion: el disco original tiene dos sectores que no se leen dos veces igual =====
+L 0x6AA6 proteccion  La primera instruccion de MAIN.COM: comprueba el disco y escribe el resultado en 0x40A8
+C 0x6AA9 0 + CDh = `call`; F6h + CDh = C3h, `jp`
+C 0x6AAE sigue en el arranque
+D 0x6AB1 0x6AB3 hueco_2  Dos ceros
+L 0x6AB3 comprueba_disco  Dos intentos
+L 0x6AB5 comprueba_sumas  Siete sectores: el 1.413 y del 1.416 al 1.421
+C 0x6AB8 sector 0x0500 + 85h = 1.413
+L 0x6ABA comprueba_suma  Lee uno
+L 0x6AC9 comprueba_suma_byte  La suma: XOR de los 512 bytes
+C 0x6ADF la que tiene que dar
+C 0x6AE7 el 1.414 y el 1.415 se saltan: son los que cambian
+L 0x6AED comprueba_siguiente  El siguiente sector
+C 0x6AEF ahora, el 1.414 dos veces...
+L 0x6AFA comprueba_otra_vez  Si no, otro intento
+L 0x6B00 comprueba_sale  A = 0: disco bueno
+L 0x6B01 comprueba_mal  F6h: disco copiado
+L 0x6B05 comprueba_cambia  Lee ocho veces mas el sector y mira si alguna sale distinta
+L 0x6B17 comprueba_cambia_otra  Una lectura mas
+C 0x6B25 las ocho iguales: es una copia
+L 0x6B2B comprueba_cambia_si  Ha cambiado: es el original
+L 0x6B2D compara_sector  Compara las dos lecturas
+C 0x6B38 en este volcado el salto es fijo (`jr`): da siempre por bueno el disco
+D 0x6B39 0x6B43 resto_compara  El bucle que comparaba los 512 bytes: ya no se llega a el
+L 0x6B43 compara_sector_bien  Como si fueran distintas
+L 0x6B45 lee_sector  Un sector, por MSX-DOS (funcion 2Fh)
+C 0x6B45 funcion 1Ah: a donde se lee
+C 0x6B51 la unidad de ahora, un sector
+D 0x6B58 0x6B60 t_sumas  Las sumas de los sectores 1.413 a 1.420, y la del 1.421 es el primer byte del bufer
+D 0x6B60 0x6B70 bufer  Aqui empieza la zona de lectura; lo que hay es basura del ensamblado
+L 0x45B1 registro_puerto_sale  Hecho
+# --- lo de aqui abajo lo escribe tools/anota.py: no tocar a mano ---
+L 0x40E3 interrupcion_1
+L 0x4145 interrupcion_2
+L 0x4828 pinta_pantalla_vieja_1
+L 0x482A pinta_pantalla_vieja_2
+L 0x4868 pinta_casilla_vieja_1
+L 0x4876 pinta_casilla_vieja_2
+L 0x4882 pinta_casilla_vieja_3
+L 0x6300 pinta_pantalla_otra_1
+C 0x4080 que nadie toque el VDP mientras tanto
+C 0x4081 BIOS DISSCR
+C 0x4084 la pantalla de texto
+C 0x408B CLIKSW: el ruido de las teclas
+C 0x408E BOTONES: lo que hay apretado
+C 0x4091 PULSADOS: lo que se acaba de apretar
+C 0x409A la copia
+C 0x409C Mira en la BIOS
+C 0x409F SCREEN 5
+C 0x40A2 BIOS DISSCR
+C 0x40A5 Guarda lo que hay en H
+C 0x40A8 Calla
+C 0x40AB ya se puede interrumpir
+C 0x40BA es cero?
+C 0x40BE Pone el color de fondo
+C 0x40C1 Cambia despacio el color 7 cuando lo pide FONDO_MODO
+C 0x40C4 Doce cambios de paleta seguidos
+C 0x40C7 En cada cuadro, si hay uno en marcha
+C 0x40CA En cada cuadro
+C 0x40E3 DADO: de 0 a 99, cambia en cada cuadro
+C 0x40E6 la fila del teclado
+C 0x410C la lectura de este cuadro
+C 0x4111 Lee la fila A del teclado
+C 0x411D la lectura de este cuadro
+C 0x412C la lectura de este cuadro
+C 0x4135 el registro del PSG 15
+C 0x4137 Registro A del PSG = E
+C 0x413C Lee el registro A del PSG
+C 0x4142 la lectura de este cuadro
+C 0x414B PULSADOS: lo que se acaba de apretar
+C 0x414F BOTONES: lo que hay apretado
+C 0x415A Los cinco bytes que estaban en H
+C 0x416A CARGADA: la etapa esta en memoria
+C 0x416D es cero?
+C 0x4171 Calla los tres canales del PSG
+C 0x4174 Calla
+C 0x4177 "FICHEROS CARGANDOSE" mientras se lee el disco
+C 0x417A Si se ha elegido "Continuar", lee SVDATA
+C 0x4183 ETAPA
+C 0x4186 es cero?
+C 0x4199 Los 32 sprites, de la copia en RAM a la VRAM
+C 0x419C Un turno de una fase
+C 0x41B4 Los 32 sprites, de la copia en RAM a la VRAM
+C 0x41BD hay que ponerlo
+C 0x41C0 es cero?
+C 0x41C3 hay que ponerlo, a cero
+C 0x41C4 hay que ponerlo
+C 0x41C7 el ajuste de la pantalla
+C 0x41CA el valor
+C 0x41CD Registro C del VDP = B
+C 0x41D1 de donde
+C 0x41D4 a donde
+C 0x41D7 cuantos bytes 128
+C 0x41DA BC bytes de HL a la VRAM en DE, en la mitad baja
+C 0x41DE CONTINUAR: se ha elegido la partida guardada
+C 0x41E1 es cero?
+C 0x41E2 no toca
+C 0x41E6 FASE
+C 0x41F4 ETAPA
+C 0x41F8 1, para ETAPA
+C 0x41FA ETAPA
+C 0x41FD 0, para CONTINUAR
+C 0x41FF CONTINUAR: se ha elegido la partida guardada
+C 0x4203 11, para TANDA
+C 0x4205 TANDA: de que 256 casillas
+C 0x4208 27 filas de casillas vacias
+C 0x420D que color 12
+C 0x420F verde
+C 0x4211 El color D
+C 0x4216 donde
+C 0x4219 Copia la casilla A a la direccion HL de la pantalla
+C 0x421C la casilla 222
+C 0x421E donde
+C 0x4221 Copia la casilla A a la direccion HL de la pantalla
+C 0x4224 donde
+C 0x4227 que casillas: Las casillas del letrero
+C 0x422A cuantas 11
+C 0x422C B casillas seguidas
+C 0x422F BIOS ENASCR
+C 0x423E EXPTBL: la ranura de la BIOS
+C 0x4248 la ranura de la BIOS, en la mitad alta de IY
+C 0x424C BIOS CALSLT: llama a una rutina de otra ranura
+C 0x424F puerto de datos del VDP
+C 0x4252 uno mas
+C 0x4253 puerto de direccion y registros
+C 0x4256 uno mas
+C 0x4257 puerto de la paleta
+C 0x425A uno mas
+C 0x425B puerto de los registros seguidos
+C 0x425F LATIDO del color 7 (en la batalla, el golpe)
+C 0x4265 su ritmo
+C 0x4268 uno menos
+C 0x4269 su ritmo
+C 0x426F 1, para su ritmo
+C 0x4271 su ritmo
+C 0x4274 en que momento va
+C 0x4277 vale 0?
+C 0x427F cual de los tres
+C 0x4281 El color 7, con la fila A de la tabla
+C 0x4284 LATIDO del color 7 (en la batalla, a cero
+C 0x4285 LATIDO del color 7 (en la batalla, el golpe)
+C 0x4289 25, para su cuenta
+C 0x428B su cuenta
+C 0x428E 0, para su ritmo
+C 0x4290 su ritmo
+C 0x4293 1, para en que momento va
+C 0x4295 en que momento va
+C 0x4299 su cuenta
+C 0x429C uno menos
+C 0x429D su cuenta
+C 0x42A4 2, para en que momento va
+C 0x42A6 en que momento va
+C 0x42AA la ida o la vuelta
+C 0x42AD vale 0?
+C 0x42B1 cual de los tres
+C 0x42B3 El color 7, con la fila A de la tabla
+C 0x42B6 1, para la ida o la vuelta
+C 0x42B8 la ida o la vuelta
+C 0x42BC si es el rayo o las llamas (en la batalla, la postura)
+C 0x42BF vale 0?
+C 0x42C3 cual de los tres
+C 0x42C5 El color 7, con la fila A de la tabla
+C 0x42C8 la ida o la vuelta, a cero
+C 0x42C9 la ida o la vuelta
+C 0x42CD cual de los tres
+C 0x42CF El color 7, con la fila A de la tabla
+C 0x42D2 la ida o la vuelta, a cero
+C 0x42D3 la ida o la vuelta
+C 0x42DB el numero, en 16 bits
+C 0x42DD Rojo, verde
+C 0x42E0 la entrada que toca
+C 0x42EC rojo y azul
+C 0x42F1 verde
+C 0x42F2 que color
+C 0x42F4 El color D
+C 0x4303 RAYO: en marcha
+C 0x4306 vale 1?
+C 0x4309 su cuenta
+C 0x430C uno mas
+C 0x430D su cuenta
+C 0x4317 cual
+C 0x431A vale 1?
+C 0x4321 Una de tres paletas, por la tabla
+C 0x4325 0, para RAYO
+C 0x4327 RAYO: en marcha
+C 0x432B dos bytes por entrada
+C 0x432D el numero, en 16 bits
+C 0x432F Las rutinas de las tres
+C 0x4332 la entrada que toca
+C 0x4336 la direccion de la tabla
+C 0x4337 a la rutina de la tabla
+C 0x433E Dieciseis colores, a tres bytes
+C 0x4341 la paleta que se esta preparando
+C 0x4347 la copia
+C 0x434C Tres colores claros
+C 0x434F su color 11
+C 0x4355 la copia
+C 0x435A Tres colores claros
+C 0x435D su color 8
+C 0x4363 la copia
+C 0x4368 la paleta
+C 0x436B Los 16 colores de HL, a tres bytes
+C 0x43B6 el valor
+C 0x43B7 PAGINA: la mitad de la VRAM
+C 0x43BB el valor
+C 0x43BC el registro del VDP 14
+C 0x43CB 40h: para escribir
+C 0x43CF al VDP
+C 0x43D9 Calla los tres canales del PSG
+C 0x43DC Graba la partida
+C 0x43E0 Que la interrupcion vuelva a tocar
+C 0x43F4 BIOS ENASCR: enciende la pantalla
+C 0x43F8 Llama a la BIOS
+C 0x440C BIOS DISSCR: apaga la pantalla
+C 0x4410 Llama a la BIOS
+C 0x441D al VDP
+C 0x4424 al VDP
+C 0x4427 que nadie toque el VDP mientras tanto
+C 0x442F BIOS NRDVRM: lee un byte de la VRAM
+C 0x4433 Llama a la BIOS
+C 0x443D ya se puede interrumpir
+C 0x4440 al VDP
+C 0x4444 al VDP
+C 0x444D que fila del teclado
+C 0x444F la fila del teclado
+C 0x4452 PSG: que registro
+C 0x4456 PSG: el valor
+C 0x445A PSG: que registro
+C 0x445C PSG: lee
+C 0x445F que nadie toque el VDP mientras tanto
+C 0x4460 H.TIMI
+C 0x4469 la copia
+C 0x446D H.TIMI
+C 0x4470 para H.TIMI
+C 0x4473 H.TIMI, la direccion
+C 0x4476 ya se puede interrumpir
+C 0x4478 que nadie toque el VDP mientras tanto
+C 0x447C H.TIMI
+C 0x4482 la copia
+C 0x4484 ya se puede interrumpir
+C 0x4486 que nadie toque el VDP mientras tanto
+C 0x448F BIOS FILVRM
+C 0x4493 Llama a la BIOS
+C 0x449E ya se puede interrumpir
+C 0x44A0 que nadie toque el VDP mientras tanto
+C 0x44A9 0, para PAGINA
+C 0x44AB PAGINA: la mitad de la VRAM
+C 0x44AE 64, para 40h
+C 0x44B0 40h: para escribir
+C 0x44B6 Prepara la direccion HL de la VRAM
+C 0x44BC a la VRAM
+C 0x44CC ya se puede interrumpir
+C 0x44CE BIOS CHGCAP: la luz de las mayusculas
+C 0x44D5 el registro del VDP
+C 0x44D7 el valor
+C 0x44D9 Registro C del VDP = B
+C 0x44DC el registro del VDP
+C 0x44DE el valor 112
+C 0x44E3 el modo
+C 0x44EA el valor 31
+C 0x44EC BIOS WRTVDP
+C 0x44F1 el valor
+C 0x44F3 BIOS WRTVDP
+C 0x44F8 el valor 34
+C 0x44FA BIOS WRTVDP
+C 0x44FF el valor 128
+C 0x4501 BIOS WRTVDP
+C 0x4506 el valor 223
+C 0x4508 BIOS WRTVDP
+C 0x450D el valor
+C 0x450F BIOS WRTVDP
+C 0x4514 el valor 14
+C 0x4516 BIOS WRTVDP
+C 0x451B el valor
+C 0x451D BIOS WRTVDP
+C 0x4521 BIOS WRTVDP: un registro del VDP
+C 0x452E BIOS CALSLT: llama a una rutina de otra ranura
+C 0x4534 el valor
+C 0x4535 el registro del VDP 32
+C 0x4537 Registro C del VDP = B
+C 0x453A registros de la orden del VDP: SX, lo alto
+C 0x453D el valor
+C 0x453E el registro del VDP 33
+C 0x4540 Registro C del VDP = B
+C 0x4546 el valor
+C 0x4547 el registro del VDP 34
+C 0x4549 Registro C del VDP = B
+C 0x454C registros de la orden del VDP: SY, lo alto
+C 0x454F el valor
+C 0x4550 el registro del VDP 35
+C 0x4552 Registro C del VDP = B
+C 0x4558 el valor
+C 0x4559 el registro del VDP 36
+C 0x455B Registro C del VDP = B
+C 0x455E registros de la orden del VDP: DX, lo alto
+C 0x4561 el valor
+C 0x4562 el registro del VDP 37
+C 0x4564 Registro C del VDP = B
+C 0x456A el valor
+C 0x456B el registro del VDP 38
+C 0x456D Registro C del VDP = B
+C 0x4570 registros de la orden del VDP: DY, lo alto
+C 0x4573 el valor
+C 0x4574 el registro del VDP 39
+C 0x4576 Registro C del VDP = B
+C 0x457C el valor
+C 0x457D el registro del VDP 40
+C 0x457F Registro C del VDP = B
+C 0x4582 el valor
+C 0x4584 el registro del VDP 41
+C 0x4586 Registro C del VDP = B
+C 0x458C el valor
+C 0x458D el registro del VDP 42
+C 0x458F Registro C del VDP = B
+C 0x4592 el valor
+C 0x4594 el registro del VDP 43
+C 0x4596 Registro C del VDP = B
+C 0x459B el registro del VDP 45
+C 0x459D Registro C del VDP = B
+C 0x45A2 el registro del VDP 46
+C 0x45A4 Registro C del VDP = B
+C 0x45A9 puerto de direccion y registros
+C 0x45B2 BIOS CHGCLR: cambia el color
+C 0x45B9 BIOS CHGMOD: cambia de modo
+C 0x45C8 el numero, en 16 bits
+C 0x45D2 dibujo
+C 0x45D6 el numero, en 16 bits
+C 0x45DA a donde: Sus colores de linea
+C 0x45DD la entrada que toca
+C 0x45E1 cuantos bytes 16
+C 0x45E4 BC bytes de HL a la VRAM en DE, en la mitad baja
+C 0x45F0 que nadie toque el VDP mientras tanto
+C 0x45F2 De que sitio de la VRAM sale la casilla A
+C 0x45F6 A donde va
+C 0x45F9 8, para ANCHO de la copia
+C 0x45FB ANCHO de la copia
+C 0x45FE 8, para ALTO de la copia
+C 0x4600 ALTO de la copia
+C 0x4603 Orden HMMM/LMMM del VDP
+C 0x4606 ya se puede interrumpir
+C 0x461E el numero, en 16 bits
+C 0x4620 La X de cada una de las 32 columnas
+C 0x4623 la entrada que toca
+C 0x4625 registros de la orden del VDP: SX
+C 0x462A el numero, en 16 bits
+C 0x462D La Y de cada una de las ocho filas
+C 0x4630 la entrada que toca
+C 0x4638 el numero, en 16 bits
+C 0x463B Las doce tandas de 256 casillas
+C 0x463E la entrada que toca
+C 0x4644 registros de la orden del VDP: SY
+C 0x4690 registros de la orden del VDP, a cero
+C 0x4691 registros de la orden del VDP: DX, lo alto
+C 0x469B registros de la orden del VDP: DY
+C 0x469F registros de la orden del VDP: DY, lo alto
+C 0x46A5 es cero?
+C 0x46A9 registros de la orden del VDP: DY
+C 0x46B0 registros de la orden del VDP: DY
+C 0x46B7 registros de la orden del VDP: DX
+C 0x46BB a donde va la casilla
+C 0x46BE para que casilla de la lista
+C 0x46C1 que casilla de la lista
+C 0x46C4 la lista de casillas
+C 0x46C8 la lista de casillas
+C 0x46CC donde
+C 0x46CF la entrada que toca
+C 0x46D0 la casilla
+C 0x46D1 donde
+C 0x46D5 Copia la casilla A a la direccion HL de la pantalla
+C 0x46D9 a donde va la casilla
+C 0x46DF la entrada que toca
+C 0x46E0 a donde va la casilla
+C 0x46E3 que casilla de la lista
+C 0x46E7 que casilla de la lista
+C 0x46EA hasta acabar
+C 0x46EC OTRA_PAGINA, a cero
+C 0x46ED OTRA_PAGINA: se pinta donde no se ve
+C 0x46F1 que nadie toque el VDP mientras tanto
+C 0x46F4 puerto de direccion y registros
+C 0x4702 puerto de la paleta
+C 0x4706 PALETA: la copia
+C 0x4711 la copia
+C 0x4714 la copia
+C 0x471C hasta acabar
+C 0x4720 ya se puede interrumpir
+C 0x4723 es cero?
+C 0x4725 que nadie toque el VDP mientras tanto
+C 0x4728 puerto de direccion y registros
+C 0x4735 puerto de la paleta
+C 0x4739 PALETA: la copia
+C 0x4740 el numero, en 16 bits
+C 0x474B la copia
+C 0x474E la copia
+C 0x475B hasta acabar
+C 0x475F ya se puede interrumpir
+C 0x4761 que nadie toque el VDP mientras tanto
+C 0x4764 puerto de direccion y registros
+C 0x4772 puerto de la paleta
+C 0x4776 PALETA: la copia
+C 0x478D la copia
+C 0x4790 la copia
+C 0x4798 hasta acabar
+C 0x479C ya se puede interrumpir
+C 0x479E que nadie toque el VDP mientras tanto
+C 0x47A3 puerto de direccion y registros
+C 0x47AE puerto de la paleta
+C 0x47B6 PALETA: la copia
+C 0x47BD el numero, en 16 bits
+C 0x47C1 la copia
+C 0x47C4 la copia
+C 0x47CA ya se puede interrumpir
+C 0x47CD un cuadro
+C 0x47D5 11, para TANDA
+C 0x47D7 TANDA: de que 256 casillas
+C 0x47DA cuantas 27
+C 0x47DC donde
+C 0x47DF que casillas: Una fila vacia
+C 0x47E4 cuantas 32
+C 0x47E6 B casillas seguidas
+C 0x47EB MPDATn.COM: la tabla de las figuras
+C 0x47EE la entrada que toca
+C 0x47EF hasta acabar
+C 0x4816 principio de la fila
+C 0x4819 a donde va la casilla
+C 0x481C para que casilla de la lista
+C 0x481F que casilla de la lista
+C 0x4822 la lista de casillas
+C 0x482A que casilla de la lista
+C 0x482D a donde va la casilla
+C 0x4831 La casilla A, ocho lineas de cuatro bytes, a la VRAM
+C 0x4835 a donde va la casilla
+C 0x4838 el numero, en 16 bits
+C 0x483D a donde va la casilla
+C 0x4840 que casilla de la lista
+C 0x4844 hasta acabar
+C 0x4846 principio de la fila
+C 0x4849 MPDATn.COM: la tabla de las figuras
+C 0x484C la entrada que toca
+C 0x484D principio de la fila
+C 0x4850 a donde va la casilla
+C 0x485E el numero, en 16 bits
+C 0x4864 el numero, en 16 bits
+C 0x486C hasta acabar
+C 0x4872 el numero, en 16 bits
+C 0x4877 hasta acabar
+C 0x4879 la entrada que toca
+C 0x4883 a donde
+C 0x4887 de donde
+C 0x488A cuantos bytes
+C 0x488D BC bytes de HL a la VRAM en DE, en la mitad baja
+C 0x4894 la zona del disco
+C 0x4897 la entrada que toca
+C 0x48AE para registros de la orden del VDP
+C 0x48B1 registros de la orden del VDP: SX
+C 0x48B7 registros de la orden del VDP: SY
+C 0x48BA registros de la orden del VDP, a cero
+C 0x48BB registros de la orden del VDP: DX, lo alto
+C 0x48BE registros de la orden del VDP: DY, lo alto
+C 0x48C3 registros de la orden del VDP: DX
+C 0x48C6 registros de la orden del VDP: DY
+C 0x48CB ANCHO de la copia
+C 0x48D0 ALTO de la copia
+C 0x48D3 Orden HMMM/LMMM del VDP
+C 0x48D6 ya se puede interrumpir
+C 0x48DC 1, para que sprite toca
+C 0x48DE que sprite toca
+C 0x48E1 la ficha
+C 0x48E4 Lee la ficha
+C 0x48E7 Los colores de la figura, detras de sus numeros
+C 0x48EC la ficha que se esta montando
+C 0x48F2 la copia
+C 0x48F9 que dibujo, a cero
+C 0x48FA que dibujo
+C 0x48FD 4, para a que hueco va
+C 0x48FF a que hueco va
+C 0x4902 SPRITES, desde el segundo
+C 0x4906 la ficha que se esta montando
+C 0x490A por que columna va
+C 0x490E La X
+C 0x4912 es cero?
+C 0x4916 que dibujo
+C 0x4919 Cada sprite estrena un dibujo de 16 x 16
+C 0x491C Y, en puntos
+C 0x491F Y
+C 0x4922 X, en puntos
+C 0x4925 X
+C 0x492D Copia el dibujo de 16 x 16 a la tabla de sprites
+C 0x4930 Copia sus colores de linea
+C 0x4949 por que columna va
+C 0x494C X, en puntos
+C 0x4951 X, en puntos
+C 0x4954 por que columna va
+C 0x4957 sprites por fila
+C 0x4962 Y, en puntos
+C 0x4965 la X de la fila
+C 0x4968 X, en puntos
+C 0x496B por que columna va
+C 0x4977 X
+C 0x4984 X, en puntos
+C 0x4987 la X de la fila
+C 0x498A Y
+C 0x4997 Y, en puntos
+C 0x499B que hueco
+C 0x49A0 que hueco
+C 0x49A3 dibujo
+C 0x49AC desde cual
+C 0x49AD Desde el color D, los de HL hasta el FFh
+C 0x49B5 de que tanda son los dibujos
+C 0x49BB el numero, en 16 bits
+C 0x49BD A que altura de la VRAM empieza cada tanda de dibujos
+C 0x49C0 la entrada que toca
+C 0x49C4 la tanda de dibujos
+C 0x49C8 que dibujo
+C 0x49CB vale 255?
+C 0x49D8 hasta acabar
+C 0x49DB registros de la orden del VDP: SX
+C 0x49DF el numero, en 16 bits
+C 0x49E1 que dibujo
+C 0x49EC el numero, en 16 bits
+C 0x49EE la tanda de dibujos
+C 0x49F1 la entrada que toca
+C 0x49F2 registros de la orden del VDP: SY
+C 0x49F5 a que hueco va
+C 0x4A03 el numero, en 16 bits
+C 0x4A05 registros de la orden del VDP: DX
+C 0x4A08 a que hueco va
+C 0x4A18 el numero, en 16 bits
+C 0x4A1A A que altura van, de ocho en ocho
+C 0x4A1D la entrada que toca
+C 0x4A21 registros de la orden del VDP: DY
+C 0x4A25 que nadie toque el VDP mientras tanto
+C 0x4A26 64, para ANCHO de la copia
+C 0x4A28 ANCHO de la copia
+C 0x4A2B 1, para ALTO de la copia
+C 0x4A2D ALTO de la copia
+C 0x4A30 Orden HMMM/LMMM del VDP
+C 0x4A33 ya se puede interrumpir
+C 0x4A7C el numero, en 16 bits
+C 0x4A7E Donde estan los colores de cada tanda
+C 0x4A81 la entrada que toca
+C 0x4A85 la tanda de colores
+C 0x4A89 que dibujo
+C 0x4A93 el numero, en 16 bits
+C 0x4A95 la tanda de colores
+C 0x4A99 la entrada que toca
+C 0x4A9A registros de la orden del VDP: SY
+C 0x4A9D que dibujo
+C 0x4AAD el numero, en 16 bits
+C 0x4AAF registros de la orden del VDP: SX
+C 0x4AB2 que sprite toca
+C 0x4ABF el numero, en 16 bits
+C 0x4AC1 la entrada que toca
+C 0x4AC2 registros de la orden del VDP: DY
+C 0x4AC5 que sprite toca
+C 0x4AD5 el numero, en 16 bits
+C 0x4AD7 registros de la orden del VDP: DX
+C 0x4ADA que nadie toque el VDP mientras tanto
+C 0x4ADB 32, para ANCHO de la copia
+C 0x4ADD ANCHO de la copia
+C 0x4AE0 1, para ALTO de la copia
+C 0x4AE2 ALTO de la copia
+C 0x4AE5 Orden HMMM/LMMM del VDP
+C 0x4AE8 ya se puede interrumpir
+C 0x4AE9 que sprite toca
+C 0x4AEC uno mas
+C 0x4AED que sprite toca
+C 0x4B25 que nadie toque el VDP mientras tanto
+C 0x4B27 CANAL A de la musica: 32 bytes
+C 0x4B31 la copia
+C 0x4B33 que nadie toque el VDP mientras tanto
+C 0x4B36 MUDA: la musica esta parada
+C 0x4B3B Registro A del PSG = E
+C 0x4B3E ya se puede interrumpir
+C 0x4B40 que nadie toque el VDP mientras tanto
+C 0x4B41 dos bytes por entrada
+C 0x4B43 el numero, en 16 bits
+C 0x4B49 MCDATA.COM: la tabla de las musicas
+C 0x4B4C la entrada que toca
+C 0x4B4D CANAL A de la musica: 32 bytes
+C 0x4B51 Pone un canal en el principio de su partitura
+C 0x4B54 CANAL B
+C 0x4B58 Pone un canal en el principio de su partitura
+C 0x4B5B CANAL C
+C 0x4B5F Pone un canal en el principio de su partitura
+C 0x4B62 que nadie toque el VDP mientras tanto
+C 0x4B63 MUDA, a cero
+C 0x4B64 MUDA: la musica esta parada
+C 0x4B67 ya se puede interrumpir
+C 0x4B70 en marcha
+C 0x4B74 por donde va
+C 0x4B77 por donde va, lo alto
+C 0x4B7A el principio
+C 0x4B7D el principio, lo alto
+C 0x4B80 lo que baja el volumen
+C 0x4B83 instrumento
+C 0x4B86 cuadros que faltan
+C 0x4B89 tono y ruido
+C 0x4B8D vueltas del bucle
+C 0x4B90 el efecto
+C 0x4B93 el efecto, lo alto
+C 0x4B96 volumen del efecto
+C 0x4B99 tono y ruido del efecto
+C 0x4B9C del efecto
+C 0x4BA0 que nadie toque el VDP mientras tanto
+C 0x4BA1 dos bytes por entrada
+C 0x4BA3 el numero, en 16 bits
+C 0x4BA9 MCDATA.COM: la tabla de los ruidos
+C 0x4BAC la entrada que toca
+C 0x4BAD CANAL A de la musica: 32 bytes
+C 0x4BB1 Pone la partitura del ruido en un canal
+C 0x4BB4 CANAL B
+C 0x4BB8 Pone la partitura del ruido en un canal
+C 0x4BBB CANAL C
+C 0x4BBF Pone la partitura del ruido en un canal
+C 0x4BC6 el efecto
+C 0x4BCB el efecto, lo alto
+C 0x4BD0 MUDA: la musica esta parada
+C 0x4BD3 es cero?
+C 0x4BD4 ahora no
+C 0x4BD5 RUIDO de la musica
+C 0x4BD8 PSG 6: el ruido
+C 0x4BDD PSG 7: el mezclador
+C 0x4BE0 CANAL A de la musica: 32 bytes
+C 0x4BE5 Un cuadro de un canal de musica
+C 0x4BE8 Un cuadro del ruido, que tapa lo que toque la musica en ese cana
+C 0x4BEB CANAL B
+C 0x4BF1 Un cuadro de un canal de musica
+C 0x4BF4 Un cuadro del ruido, que tapa lo que toque la musica en ese cana
+C 0x4BF7 CANAL C
+C 0x4BFD Un cuadro de un canal de musica
+C 0x4C00 Un cuadro del ruido, que tapa lo que toque la musica en ese cana
+C 0x4C06 PSG: la copia de los once registros
+C 0x4C09 el valor
+C 0x4C0A Registro A del PSG = E
+C 0x4C0F hasta acabar
+C 0x4C12 que canal toca
+C 0x4C15 en marcha
+C 0x4C18 es cero?
+C 0x4C1A cuadros que faltan
+C 0x4C1D es cero?
+C 0x4C20 por donde va
+C 0x4C23 por donde va, lo alto
+C 0x4C28 por donde va
+C 0x4C2B por donde va, lo alto
+C 0x4C34 Salta a la orden F0h-FFh
+C 0x4C3A cuadros que faltan
+C 0x4C40 periodo
+C 0x4C43 periodo, lo alto
+C 0x4C4B dos bytes por entrada
+C 0x4C4D el numero, en 16 bits
+C 0x4C4F El periodo de las doce notas de la octava mas baja
+C 0x4C52 la entrada que toca
+C 0x4C65 hasta acabar
+C 0x4C67 periodo
+C 0x4C6A periodo, lo alto
+C 0x4C6D instrumento
+C 0x4C70 dos bytes por entrada
+C 0x4C72 el numero, en 16 bits
+C 0x4C74 Las nueve formas de volumen
+C 0x4C77 la entrada que toca
+C 0x4C7B por donde va la forma
+C 0x4C7E lo alto
+C 0x4C84 cuadros que faltan
+C 0x4C87 que canal toca
+C 0x4C8B el numero, en 16 bits
+C 0x4C8E PSG: la copia de los once registros
+C 0x4C91 la entrada que toca
+C 0x4C92 periodo
+C 0x4C97 periodo, lo alto
+C 0x4C9C por donde va la forma
+C 0x4C9F lo alto
+C 0x4CA7 lo que baja el volumen
+C 0x4CAE volumen
+C 0x4CB2 por donde va la forma
+C 0x4CB5 lo alto
+C 0x4CB8 que canal toca
+C 0x4CBC el numero, en 16 bits
+C 0x4CBE PSG 8: el primer volumen
+C 0x4CC1 la entrada que toca
+C 0x4CC7 volumen
+C 0x4CCB tono y ruido
+C 0x4CCE que canal toca
+C 0x4CD1 Abre o cierra tono
+C 0x4CD9 dos bytes por entrada
+C 0x4CDB el numero, en 16 bits
+C 0x4CDD Las 16 ordenes de la musica
+C 0x4CE0 la entrada que toca
+C 0x4D07 instrumento
+C 0x4D12 lo que baja el volumen
+C 0x4D17 RUIDO de la musica
+C 0x4D1B tono y ruido
+C 0x4D24 a donde vuelve
+C 0x4D27 lo alto
+C 0x4D2C por donde va
+C 0x4D2F por donde va, lo alto
+C 0x4D33 a donde vuelve
+C 0x4D36 por donde va
+C 0x4D39 lo alto
+C 0x4D3C por donde va, lo alto
+C 0x4D40 vueltas del bucle
+C 0x4D43 llega?
+C 0x4D46 Una vuelta mas
+C 0x4D4B vueltas del bucle
+C 0x4D51 vueltas del bucle
+C 0x4D54 llega?
+C 0x4D58 vueltas del bucle
+C 0x4D60 por donde va
+C 0x4D63 por donde va, lo alto
+C 0x4D69 por donde va
+C 0x4D6C por donde va, lo alto
+C 0x4D71 el principio
+C 0x4D74 por donde va
+C 0x4D77 el principio, lo alto
+C 0x4D7A por donde va, lo alto
+C 0x4D7D vueltas del bucle
+C 0x4D83 en marcha
+C 0x4D87 el efecto
+C 0x4D8A el efecto, lo alto
+C 0x4D98 el efecto
+C 0x4D9B el efecto, lo alto
+C 0x4DAD que canal toca
+C 0x4DB0 dos bytes por entrada
+C 0x4DB2 el numero, en 16 bits
+C 0x4DB4 PSG: la copia de los once registros
+C 0x4DB7 la entrada que toca
+C 0x4DC0 el ruido blanco de los efectos
+C 0x4DC3 PSG 6: el ruido
+C 0x4DC6 que canal toca
+C 0x4DC9 tono y ruido del efecto
+C 0x4DCC Abre o cierra tono
+C 0x4DCF que canal toca
+C 0x4DD3 el numero, en 16 bits
+C 0x4DD5 PSG 8: el primer volumen
+C 0x4DD8 la entrada que toca
+C 0x4DDA volumen del efecto
+C 0x4DE1 el efecto
+C 0x4DE4 el efecto, lo alto
+C 0x4DE9 el ruido blanco de los efectos
+C 0x4DEF tono y ruido del efecto
+C 0x4DF5 volumen del efecto
+C 0x4DFA el efecto
+C 0x4DFD el efecto, lo alto
+C 0x4E02 PSG 7: el mezclador
+C 0x4E54 PSG: que registro
+C 0x4E57 PSG: el valor
+C 0x4FBA PILA_OTRA: la pila de la tarea que espera
+C 0x4FC3 Le cede el turno al guion
+C 0x4FC6 Si hay una pedida, la monta aparte
+C 0x4FC9 Turno de los textos
+C 0x4FCC Turno de los menus
+C 0x4FCF Apaga un color cada dos cuadros
+C 0x4FD2 Cambia de figura cada 15 cuadros
+C 0x4FD5 El retrato mueve la boca mientras habla
+C 0x4FD8 F1
+C 0x4FDB FIGURA_1: 1 pedida, FFh puesta
+C 0x4FE2 FIGURA_2
+C 0x4FE9 Las olas
+C 0x4FEC Corre las figuras ocho puntos cada segundo, cuatro veces
+C 0x4FEF La barca de Midori
+C 0x4FF2 El remolino da vueltas
+C 0x4FF5 ENCIENDE: cuadros que faltan
+C 0x4FF8 es cero?
+C 0x4FFA uno menos
+C 0x4FFB ENCIENDE: cuadros que faltan
+C 0x5003 EN_MARCHA: la etapa ya ha empezado
+C 0x5009 PILA_OTRA: la pila de la tarea que espera
+C 0x500C PILA_OTRA: la pila de la tarea que espera
+C 0x501A 1, para EN_MARCHA
+C 0x501C EN_MARCHA: la etapa ya ha empezado
+C 0x501F la pila de la tarea del guion
+C 0x5022 PILA_OTRA: la pila de la tarea que espera
+C 0x502A El byte DE del guion
+C 0x5030 la pila del guion
+C 0x5034 la pila del guion
+C 0x5038 CONTINUAR: se ha elegido la partida guardada
+C 0x503B es cero?
+C 0x503F Las 99 variables de la fase,
+C 0x5042 PERDIDA: se viene de perder la batalla final
+C 0x5045 es cero?
+C 0x504E Borra
+C 0x5056 La lista
+C 0x5059 BIOS DISSCR
+C 0x505C Los 32 sprites, fuera de la pantalla
+C 0x505F Deja el sitio a la otra tarea
+C 0x5062 ETAPA
+C 0x506D Deja el sitio a la otra tarea
+C 0x5078 Borra, con la paleta del retrato
+C 0x5080 PERDIDA, a cero
+C 0x5081 PERDIDA: se viene de perder la batalla final
+C 0x5084 RETRATO: esta a la vista
+C 0x508A Orden 05 dir
+C 0x508D la pila del guion
+C 0x5091 la pila del guion
+C 0x509B ACABA, a cero
+C 0x509C ACABA: hay que dejar el guion
+C 0x50A4 Borra
+C 0x50AC CONTINUAR, a cero
+C 0x50AD CONTINUAR: se ha elegido la partida guardada
+C 0x50B0 LISTA: por donde va la lista de la fase
+C 0x50B4 Dos bytes del guion, en HL
+C 0x50B8 El byte DE del guion
+C 0x50C4 LISTA: por donde va la lista de la fase
+C 0x50CC Dos bytes del guion, en HL
+C 0x50D1 Corre el guion HL
+C 0x50D5 Dos bytes del guion, en HL
+C 0x50D9 Corre un guion
+C 0x50DF SITIO: la variable 0A, la casilla del mapa
+C 0x50E7 hasta acabar
+C 0x50E9 ESCENA
+C 0x50EC FIGURA_1: 1 pedida, FFh puesta
+C 0x50EF FIGURA_2
+C 0x50F2 MAR_ABIERTO
+C 0x50F5 MUSICA de fondo
+C 0x50F8 la ultima pantalla
+C 0x50FD que figura es la segunda
+C 0x5100 que figura es
+C 0x5104 ACABA, a cero
+C 0x5105 ACABA: hay que dejar el guion
+C 0x5108 LISTA: por donde va la lista de la fase
+C 0x510C Dos bytes del guion, en HL
+C 0x5114 ESCENA
+C 0x511D Corre el guion HL
+C 0x5121 ACABA: hay que dejar el guion
+C 0x5124 es cero?
+C 0x5127 ACABA, a cero
+C 0x5128 ACABA: hay que dejar el guion
+C 0x512B la pila del guion
+C 0x512F la pila del guion
+C 0x5133 FASE
+C 0x513B LISTA: por donde va la lista de la fase
+C 0x513F Dos bytes del guion, en HL
+C 0x5143 El byte DE del guion
+C 0x514F LISTA: por donde va la lista de la fase
+C 0x5157 Dos bytes del guion, en HL
+C 0x515D 80, para VIDA
+C 0x515F VIDA: la variable 00, la primera del guion
+C 0x5162 50, para KI
+C 0x5164 KI: la variable 03
+C 0x5167 Las 99 variables de la fase,
+C 0x5170 Apunta en la pila del guion el marco anterior
+C 0x5173 El byte DE del guion
+C 0x5176 dos bytes por entrada
+C 0x5178 el numero, en 16 bits
+C 0x517A Las 93 rutinas de las ordenes
+C 0x517D la entrada que toca
+C 0x5182 Para que la orden vuelva aqui con un `ret`
+C 0x5185 ACABA: hay que dejar el guion
+C 0x518C a la rutina de la tabla
+C 0x524C que color
+C 0x524E rojo y azul 119
+C 0x5250 verde
+C 0x5253 El color D
+C 0x5257 cuadros
+C 0x5259 Cede el turno B veces
+C 0x5269 El byte DE del guion
+C 0x526D El byte DE del guion
+C 0x5271 El byte DE del guion
+C 0x527A El color D
+C 0x5283 la ultima pantalla, a cero
+C 0x5284 la ultima pantalla
+C 0x5287 la peticion
+C 0x528A Enciende la peticion HL
+C 0x528E Graba la partida en SVDATA
+C 0x5291 que ha dicho?
+C 0x5293 la peticion: El aviso
+C 0x5296 TEXTO: por donde va; en las pantallas, el numero
+C 0x5299 TEXTO_ESTADO, a cero
+C 0x529A TEXTO_ESTADO
+C 0x529D la peticion
+C 0x52A0 Enciende la peticion HL
+C 0x52E8 El byte DE del guion
+C 0x52EC Deja el sitio a la otra tarea
+C 0x52EF hasta acabar
+C 0x52F2 El byte DE del guion
+C 0x52F5 El byte DE del guion
+C 0x52F9 PULSADOS: lo que se acaba de apretar
+C 0x52FC vale 32?
+C 0x5300 4, para ACUMULADOR del guion
+C 0x5302 ACUMULADOR del guion
+C 0x530A 0, para ACUMULADOR del guion
+C 0x530C ACUMULADOR del guion
+C 0x5314 1, para ACUMULADOR del guion
+C 0x5316 ACUMULADOR del guion
+C 0x531E 2, para ACUMULADOR del guion
+C 0x5320 ACUMULADOR del guion
+C 0x5328 3, para ACUMULADOR del guion
+C 0x532A ACUMULADOR del guion
+C 0x532E Deja el sitio a la otra tarea
+C 0x5334 El byte DE del guion
+C 0x5339 ACUMULADOR del guion
+C 0x5349 MUSICA de fondo
+C 0x535A MUSICA de fondo
+C 0x5365 Segun el numero
+C 0x537F Calla los tres canales del PSG
+C 0x5383 Calla
+C 0x5387 el ruido 26
+C 0x5389 Suelta el ruido A
+C 0x538D el ruido 25
+C 0x538F Suelta el ruido A
+C 0x5399 Suelta el ruido A
+C 0x539E Empieza la musica A
+C 0x53A2 ACUMULADOR del guion
+C 0x53A7 Dos bytes del guion, en HL
+C 0x53B6 Los 32 sprites, fuera de la pantalla
+C 0x53BE BRILLO, a cero
+C 0x53BF BRILLO: la figura que parpadea sola
+C 0x53C2 MAR_ABIERTO
+C 0x53C5 OLEAJE
+C 0x53C8 REMOLINO: que dibujo
+C 0x53CB 255, para que figura es
+C 0x53CD que figura es
+C 0x53D0 que figura es la segunda
+C 0x53D4 Apaga sin encender despues
+C 0x53D7 TEXTO: por donde va; en las pantallas, el numero
+C 0x53DA la peticion
+C 0x53DD Enciende la peticion HL
+C 0x53E0 Que se encienda dentro de cinco cuadros
+C 0x53E4 Apaga sin encender despues
+C 0x53E9 BIOS DISSCR
+C 0x53EC ENCIENDE, a cero
+C 0x53ED ENCIENDE: cuadros que faltan
+C 0x53F2 5, para ENCIENDE
+C 0x53F4 ENCIENDE: cuadros que faltan
+C 0x53F8 1, para BRILLO
+C 0x53FA BRILLO: la figura que parpadea sola
+C 0x53FE BRILLO, a cero
+C 0x53FF BRILLO: la figura que parpadea sola
+C 0x5402 255, para SE_MUEVE
+C 0x5404 SE_MUEVE: lo que habla mueve la boca
+C 0x5407 que mueva la boca
+C 0x540B que mueva la boca, a cero
+C 0x540C que mueva la boca
+C 0x540F BRILLO: la figura que parpadea sola
+C 0x5412 es cero?
+C 0x5414 255, para BRILLO
+C 0x5416 BRILLO: la figura que parpadea sola
+C 0x541A 255, para SE_MUEVE
+C 0x541C SE_MUEVE: lo que habla mueve la boca
+C 0x541F que mueva la boca la segunda
+C 0x5423 que mueva la boca la segunda, a cero
+C 0x5424 que mueva la boca la segunda
+C 0x5428 El byte DE del guion
+C 0x5433 que figura es
+C 0x5438 ACUMULADOR del guion
+C 0x543D la peticion
+C 0x5440 Enciende la peticion HL
+C 0x5444 1, para REMOLINO
+C 0x5446 REMOLINO: que dibujo
+C 0x5449 26, para la primera de sus figuras
+C 0x544B la primera de sus figuras
+C 0x544F El byte DE del guion
+C 0x5452 que figura es la segunda
+C 0x5457 ACUMULADOR del guion
+C 0x5461 Los 32 sprites, fuera de la pantalla
+C 0x5469 255, para que figura es
+C 0x546B que figura es
+C 0x5470 la pantalla 255
+C 0x5472 que figura es la segunda
+C 0x5475 la pantalla 255
+C 0x5477 La pide
+C 0x547A que figura es
+C 0x547D vale 255?
+C 0x5485 1, para REMOLINO
+C 0x5487 REMOLINO: que dibujo
+C 0x548A 32, para la primera de sus figuras
+C 0x548C la primera de sus figuras
+C 0x5491 1, para FIGURA_1
+C 0x5493 FIGURA_1: 1 pedida, FFh puesta
+C 0x5496 Deja el sitio a la otra tarea
+C 0x5499 que figura es la segunda
+C 0x549E 1, para FIGURA_2
+C 0x54A0 FIGURA_2
+C 0x54A3 Deja el sitio a la otra tarea
+C 0x54A7 SPRITES: la copia de los 32
+C 0x54B0 Y
+C 0x54B6 hasta acabar
+C 0x54B9 Dos bytes del guion, en HL
+C 0x54BC TEXTO: por donde va; en las pantallas, el numero
+C 0x54BF TEXTO_ESTADO, a cero
+C 0x54C0 TEXTO_ESTADO
+C 0x54C3 la peticion
+C 0x54C6 Enciende la peticion HL
+C 0x54CA Dos bytes del guion, en HL
+C 0x54CD TEXTO: por donde va; en las pantallas, el numero
+C 0x54D0 2, para MENU_ESTADO
+C 0x54D2 MENU_ESTADO: 0 escribir, 1 elegir, 2 borrar
+C 0x54D5 la peticion
+C 0x54D8 Enciende la peticion HL
+C 0x54DB ELECCION: el renglon, con el bit 7 si es el segundo boton
+C 0x5500 ELECCION: el renglon, con el bit 7 si es el segundo boton
+C 0x5506 ACUMULADOR del guion
+C 0x5509 SITIO del enemigo: nadie lo lee
+C 0x550D ACUMULADOR del guion
+C 0x5510 NOMBRE del enemigo
+C 0x5519 Los 32 sprites, fuera de la pantalla
+C 0x551C la pantalla
+C 0x5520 OLEAJE, a cero
+C 0x5521 OLEAJE
+C 0x5524 La pide
+C 0x5527 Las casillas
+C 0x552A La pantalla otra vez, con las figuras que queden
+C 0x552E OLEAJE
+C 0x5539 Pinta las casillas de un piso
+C 0x553C SITIO: la variable 0A, la casilla del mapa
+C 0x5544 el numero, en 16 bits
+C 0x5546 El segundo
+C 0x5549 la entrada que toca
+C 0x554B De casilla del mapa
+C 0x554E La pinta
+C 0x5553 Un cuadro de 16 x 16
+C 0x5556 Medio segundo, o un boton
+C 0x555C Y lo borra
+C 0x555F Medio segundo, o un boton
+C 0x5568 Deja el sitio a la otra tarea
+C 0x556B PULSADOS: lo que se acaba de apretar
+C 0x556E cualquiera de los dos botones
+C 0x5571 hasta acabar
+C 0x5578 el numero, en 16 bits
+C 0x5585 hasta acabar
+C 0x558F hasta acabar
+C 0x5592 Deja el sitio a la otra tarea
+C 0x55A7 De casilla del mapa
+C 0x55AA Un cuadro de 16 x 16
+C 0x5610 la casilla 11
+C 0x5612 TANDA: de que 256 casillas
+C 0x5616 la casilla 236
+C 0x5619 Copia la casilla A a la direccion HL de la pantalla
+C 0x5621 la casilla 237
+C 0x5623 Copia la casilla A a la direccion HL de la pantalla
+C 0x5627 MPDATn.COM: la tabla de las figuras
+C 0x562A la entrada que toca
+C 0x562B la casilla 238
+C 0x562E Copia la casilla A a la direccion HL de la pantalla
+C 0x5636 la casilla 239
+C 0x5638 Copia la casilla A a la direccion HL de la pantalla
+C 0x563C la casilla 11
+C 0x563E TANDA: de que 256 casillas
+C 0x5642 la casilla 32
+C 0x5645 Copia la casilla A a la direccion HL de la pantalla
+C 0x564D la casilla 32
+C 0x564F Copia la casilla A a la direccion HL de la pantalla
+C 0x5653 MPDATn.COM: la tabla de las figuras
+C 0x5656 la entrada que toca
+C 0x5657 la casilla 32
+C 0x565A Copia la casilla A a la direccion HL de la pantalla
+C 0x5662 la casilla 32
+C 0x5664 Copia la casilla A a la direccion HL de la pantalla
+C 0x566D Los 32 sprites, fuera de la pantalla
+C 0x5670 la pantalla
+C 0x5672 La pide
+C 0x5675 Deja el sitio a la otra tarea
+C 0x5678 Un bit por piso
+C 0x567C VISITADO: un byte por casilla, un bit por piso
+C 0x5688 De casilla del mapa
+C 0x568B Un cuadro de 16 x 16
+C 0x5698 SITIO: la variable 0A, la casilla del mapa
+C 0x569B De casilla del mapa
+C 0x569E La pinta
+C 0x56A1 La pantalla otra vez, con las figuras que queden
+C 0x56AF Los 32 sprites, fuera de la pantalla
+C 0x56B2 la pantalla
+C 0x56B4 La pide
+C 0x56B7 PISO: la variable 0B
+C 0x56BA Pinta las casillas de un piso
+C 0x56BD SITIO: la variable 0A, la casilla del mapa
+C 0x56C0 De casilla del mapa
+C 0x56C3 La pinta
+C 0x56C6 La pantalla otra vez, con las figuras que queden
+C 0x56CF SITIO: la variable 0A, la casilla del mapa
+C 0x56D2 VISITADO: un byte por casilla, un bit por piso
+C 0x56D5 el numero, en 16 bits
+C 0x56D9 Un bit por piso
+C 0x56DF PISO: la variable 0B
+C 0x56E8 hasta acabar
+C 0x56F0 de donde: Los dibujos del puntero
+C 0x56F3 cuantos bytes 64
+C 0x56F6 a donde
+C 0x56F9 BC bytes de HL a la VRAM en DE, en la mitad baja
+C 0x5700 Y del puntero
+C 0x5704 X del puntero
+C 0x5708 dibujo
+C 0x570C color
+C 0x5715 Los 16 colores de linea del sprite A, segun el dibujo que lleva
+C 0x5718 Un punto por cuadro, hasta que se aprieta
+C 0x572D X del puntero
+C 0x573B ACUMULADOR del guion
+C 0x5748 Deja el sitio a la otra tarea
+C 0x574B PULSADOS: lo que se acaba de apretar
+C 0x574E el primer boton
+C 0x5751 BOTONES: lo que hay apretado
+C 0x5754 las cuatro direcciones
+C 0x5759 el numero, en 16 bits
+C 0x575E la entrada que toca
+C 0x575F Y del puntero
+C 0x5771 Y del puntero
+C 0x5775 X del puntero
+C 0x5787 X del puntero
+C 0x57BE CARA del retrato
+C 0x57C9 Los ojos, las cejas
+C 0x57D2 la cara
+C 0x57D6 la cara
+C 0x57D8 La pinta si no es la que hay
+C 0x57DB cuadros 60
+C 0x57DD Cede el turno B veces
+C 0x57E4 1, para HABLA
+C 0x57E6 HABLA: el retrato mueve la boca
+C 0x57E9 SE_MUEVE: lo que habla mueve la boca
+C 0x57ED HABLA, a cero
+C 0x57EE HABLA: el retrato mueve la boca
+C 0x57F6 Los ojos, las cejas
+C 0x5802 la peticion
+C 0x5805 Enciende la peticion HL
+C 0x580D el ajuste de la pantalla
+C 0x5810 1, para hay que ponerlo
+C 0x5812 hay que ponerlo
+C 0x5817 Deja el sitio a la otra tarea
+C 0x581A el ajuste de la pantalla, a cero
+C 0x581B el ajuste de la pantalla
+C 0x581E 1, para hay que ponerlo
+C 0x5820 hay que ponerlo
+C 0x5825 Deja el sitio a la otra tarea
+C 0x5828 hasta acabar
+C 0x582B 1, para OLEAJE
+C 0x582D OLEAJE
+C 0x5833 la peticion
+C 0x5836 Enciende la peticion HL
+C 0x583A DESTELLO: 1 blanco, 2 rojo
+C 0x583F Deja el sitio a la otra tarea
+C 0x5843 es cero?
+C 0x584C Ocho filas de ocho casillas, abajo a la derecha
+C 0x5855 Lo mismo, en B
+C 0x5858 DADO: de 0 a 99, cambia en cada cuadro
+C 0x5862 El siguiente byte es una variable
+C 0x5865 ACUMULADOR del guion
+C 0x586F El byte DE del guion
+C 0x5875 Lo mismo, en B
+C 0x5878 ACUMULADOR del guion
+C 0x587C ACUMULADOR del guion
+C 0x5880 ACUMULADOR del guion, a cero
+C 0x5881 ACUMULADOR del guion
+C 0x5885 El byte DE del guion
+C 0x5890 DADO: de 0 a 99, cambia en cada cuadro
+C 0x589A ACUMULADOR del guion
+C 0x589E A x L
+C 0x58AE ACUMULADOR del guion
+C 0x58BD ACUMULADOR del guion
+C 0x58C0 vale 100?
+C 0x58C7 DADO: de 0 a 99, cambia en cada cuadro
+C 0x58CF ACUMULADOR del guion
+C 0x58D3 DADO: de 0 a 99, cambia en cada cuadro
+C 0x58D6 ACUMULADOR del guion
+C 0x58DF El siguiente byte es una variable
+C 0x58E2 ACUMULADOR del guion
+C 0x58E6 A x L
+C 0x58E9 ACUMULADOR del guion
+C 0x58ED El byte DE del guion
+C 0x58F4 el numero, en 16 bits
+C 0x58F8 HL x DE, sumando
+C 0x5915 Dos bytes del guion, en HL
+C 0x5918 ACUMULADOR del guion
+C 0x591C el numero, en 16 bits
+C 0x591E la entrada que toca
+C 0x5920 El byte DE del guion
+C 0x5924 ACUMULADOR del guion
+C 0x5928 ACUMULADOR del guion
+C 0x592B la pila del guion
+C 0x5933 la pila del guion
+C 0x5936 ACUMULADOR del guion
+C 0x593A El siguiente byte es una variable
+C 0x593D ACUMULADOR del guion
+C 0x5943 El byte DE del guion
+C 0x5948 El siguiente byte es una variable
+C 0x594B ACUMULADOR del guion
+C 0x594F El byte DE del guion
+C 0x5952 ACUMULADOR del guion
+C 0x5956 El byte DE del guion
+C 0x5959 De numero de variable a direccion
+C 0x595C ACUMULADOR del guion
+C 0x5961 El siguiente byte es una variable
+C 0x5964 ACUMULADOR del guion
+C 0x596A El byte DE del guion
+C 0x5973 255, para ACABA
+C 0x5975 ACABA: hay que dejar el guion
+C 0x5979 ACUMULADOR del guion
+C 0x597C dos bytes por entrada
+C 0x597E el numero, en 16 bits
+C 0x5980 la entrada que toca
+C 0x5982 Dos bytes del guion, en HL
+C 0x5987 Dos bytes del guion, en HL
+C 0x598C El byte DE del guion
+C 0x5990 Dos bytes del guion, en HL
+C 0x5993 ACUMULADOR del guion
+C 0x5996 llega?
+C 0x599A El byte DE del guion
+C 0x599E Dos bytes del guion, en HL
+C 0x59A1 FASE
+C 0x59A4 llega?
+C 0x59A8 Dos bytes del guion, en HL
+C 0x59AB la pila del guion
+C 0x59B0 la pila del guion
+C 0x59B9 la pila del guion
+C 0x59BE la pila del guion
+C 0x59C2 El byte DE del guion
+C 0x59C5 De numero de variable a direccion
+C 0x59CB El siguiente byte es una variable
+C 0x59D5 El siguiente byte es una variable
+C 0x59D8 Dos bytes del guion, en HL
+C 0x59DF El siguiente byte es una variable
+C 0x59E2 Dos bytes del guion, en HL
+C 0x59E9 Recoge los dos
+C 0x59EF Recoge los dos
+C 0x59F2 Apunta en la pila del guion el marco anterior
+C 0x59F6 ACUMULADOR del guion
+C 0x59FA El byte DE del guion
+C 0x59FD Dos bytes del guion, en HL
+C 0x5A05 ESCENA
+C 0x5A09 El byte DE del guion
+C 0x5A0C Dos bytes del guion, en HL
+C 0x5A14 Dos bytes del guion, en HL
+C 0x5A19 Corre el guion HL
+C 0x5A1E Dos bytes del guion, en HL
+C 0x5A21 Recoge los dos
+C 0x5A25 Apunta en la pila del guion el marco anterior
+C 0x5A2D Recoge los dos
+C 0x5A30 Recoge los dos
+C 0x5A44 la pila del guion
+C 0x5A49 la pila del guion
+C 0x5A4F la pila del guion
+C 0x5A54 la pila del guion
+C 0x5A64 la pila del guion
+C 0x5A69 la pila del guion
+C 0x5A6F la pila del guion
+C 0x5A74 la pila del guion
+C 0x5A7E Deja el sitio a la otra tarea
+C 0x5A86 El byte DE del guion
+C 0x5A89 De numero de variable a direccion
+C 0x5A8E El byte DE del guion
+C 0x5A91 De numero de variable a direccion
+C 0x5A97 El byte DE del guion
+C 0x5A9B El byte DE del guion
+C 0x5AA8 los dibujos de los sprites, en la VRAM
+C 0x5AAB la entrada que toca
+C 0x5AB9 VSDATn.COM, en la VRAM
+C 0x5ABC la entrada que toca
+C 0x5ABD Un byte de la VRAM, de HL a A
+C 0x5AC3 DESTELLO: 1 blanco, 2 rojo
+C 0x5AC7 en marcha
+C 0x5ACA es cero?
+C 0x5AD0 cuenta
+C 0x5AD3 cuenta
+C 0x5AD6 vale 5?
+C 0x5ADF Copia la paleta
+C 0x5AE2 Los colores 1 a 15, blancos
+C 0x5AE8 Y la repone
+C 0x5AED cuenta
+C 0x5AF1 veces
+C 0x5AF4 veces
+C 0x5AFA en marcha
+C 0x5AFE veces
+C 0x5B03 cuenta
+C 0x5B06 cuenta
+C 0x5B09 vale 1?
+C 0x5B12 Copia la paleta
+C 0x5B15 Los colores 1 a 15, rojos
+C 0x5B1B Y la repone
+C 0x5B20 cuenta
+C 0x5B24 veces
+C 0x5B27 veces
+C 0x5B2D en marcha
+C 0x5B31 veces
+C 0x5B38 que color
+C 0x5B3A rojo y azul 119
+C 0x5B3C verde
+C 0x5B40 El color D
+C 0x5B46 hasta acabar
+C 0x5B4B que color
+C 0x5B4D rojo y azul 112
+C 0x5B4F verde
+C 0x5B53 El color D
+C 0x5B59 hasta acabar
+C 0x5B5C PALETA, desde el color 1
+C 0x5B5F la paleta guardada
+C 0x5B65 la copia
+C 0x5B6A la paleta guardada
+C 0x5B70 rojo y azul
+C 0x5B73 verde
+C 0x5B78 El color D
+C 0x5B83 hasta acabar
+C 0x5B86 BIOS DISSCR
+C 0x5B89 27 filas de casillas vacias
+C 0x5B8C Ocho filas de ocho casillas, abajo a la derecha
+C 0x5B90 la paleta: La paleta del retrato
+C 0x5B93 Los 16 colores de HL
+C 0x5B96 27 filas de casillas vacias
+C 0x5B9B CARA del retrato
+C 0x5B9E 255, para RETRATO
+C 0x5BA0 RETRATO: esta a la vista
+C 0x5BA3 BIOS DISSCR
+C 0x5BA6 la paleta: La paleta del retrato
+C 0x5BA9 Los 16 colores de HL
+C 0x5BAC 11, para TANDA
+C 0x5BAE TANDA: de que 256 casillas
+C 0x5BB1 fila del retrato, a cero
+C 0x5BB2 fila del retrato
+C 0x5BB5 para sitio de la fila del retrato
+C 0x5BB8 sitio de la fila del retrato
+C 0x5BBB fila del retrato
+C 0x5BC5 el numero, en 16 bits
+C 0x5BC7 que casillas: Las 64 casillas del retrato
+C 0x5BCA la entrada que toca
+C 0x5BCC cuantas
+C 0x5BCE donde
+C 0x5BD1 B casillas seguidas
+C 0x5BD4 su Y
+C 0x5BD9 su Y
+C 0x5BDC fila del retrato
+C 0x5BDF uno mas
+C 0x5BE0 fila del retrato
+C 0x5C49 VENTANA: la de los numeros
+C 0x5C4C es cero?
+C 0x5C4D ahora no
+C 0x5C4E PIDE_MENU
+C 0x5C51 es cero?
+C 0x5C52 no toca
+C 0x5C53 del menu, a cero
+C 0x5C54 del menu
+C 0x5C57 del menu
+C 0x5C5A TEXTO: por donde va; en las pantallas, el numero
+C 0x5C5D donde empieza el menu
+C 0x5C60 11, para TANDA
+C 0x5C62 TANDA: de que 256 casillas
+C 0x5C65 MENU_ESTADO: 0 escribir, 1 elegir, 2 borrar
+C 0x5C68 vale 1?
+C 0x5C72 1, para MENU_ESTADO
+C 0x5C74 MENU_ESTADO: 0 escribir, 1 elegir, 2 borrar
+C 0x5C77 del menu
+C 0x5C7A que letra del menu, a cero
+C 0x5C7B que letra del menu
+C 0x5C7E que renglon del menu
+C 0x5C81 del menu
+C 0x5C84 ELECCION: el renglon, con el bit 7 si es el segundo boton
+C 0x5C87 cuantos renglones: con uno no hay cursor que mover
+C 0x5C8A del menu
+C 0x5C8D que renglon del menu
+C 0x5C90 X e Y de cada renglon
+C 0x5C94 el numero, en 16 bits
+C 0x5C99 X de la letra del menu
+C 0x5CA3 Y de la letra del menu
+C 0x5CA6 TEXTO: por donde va; en las pantallas, el numero
+C 0x5CAA que letra del menu
+C 0x5CAE el numero, en 16 bits
+C 0x5CB0 la entrada que toca
+C 0x5CB2 X de la letra del menu
+C 0x5CB6 Y de la letra del menu
+C 0x5CBA El byte DE del guion
+C 0x5CD1 la casilla
+C 0x5CD7 X de la letra del menu
+C 0x5CDA la casilla 222
+C 0x5CDC Copia la casilla A a la direccion HL de la pantalla
+C 0x5CDF que letra del menu
+C 0x5CE2 uno mas
+C 0x5CE3 que letra del menu
+C 0x5CE6 X de la letra del menu
+C 0x5CED X de la letra del menu
+C 0x5CF2 que renglon del menu
+C 0x5CF5 uno mas
+C 0x5CF6 que renglon del menu
+C 0x5CF9 ULTIMO: el ultimo renglon
+C 0x5CFC cuantos renglones: con uno no hay cursor que mover
+C 0x5D02 filas que hay que borrar
+C 0x5D05 que letra del menu
+C 0x5D08 uno mas
+C 0x5D09 que letra del menu
+C 0x5D0F que letra del menu, a cero
+C 0x5D10 que letra del menu
+C 0x5D13 que renglon del menu
+C 0x5D16 ULTIMO: el ultimo renglon
+C 0x5D19 vale 1?
+C 0x5D1D ULTIMO, a cero
+C 0x5D1E ULTIMO: el ultimo renglon
+C 0x5D21 la casilla 96
+C 0x5D23 donde
+C 0x5D26 Copia la casilla A a la direccion HL de la pantalla
+C 0x5D29 ULTIMO: el ultimo renglon
+C 0x5D2C uno menos
+C 0x5D2D ULTIMO: el ultimo renglon
+C 0x5D41 el ritmo del cursor
+C 0x5D46 el ritmo del cursor
+C 0x5D4C el ritmo del cursor, a cero
+C 0x5D4D el ritmo del cursor
+C 0x5D50 PULSADOS: lo que se acaba de apretar
+C 0x5D53 el primer boton
+C 0x5D57 PULSADOS: lo que se acaba de apretar
+C 0x5D5A el segundo boton
+C 0x5D5F cuantos renglones: con uno no hay cursor que mover
+C 0x5D62 vale 1?
+C 0x5D65 PULSADOS: lo que se acaba de apretar
+C 0x5D68 arriba o abajo
+C 0x5D6C CURSOR: en que renglon esta
+C 0x5D6F A que altura va el cursor
+C 0x5D72 la casilla 32
+C 0x5D74 Copia la casilla A a la direccion HL de la pantalla
+C 0x5D79 el numero, en 16 bits
+C 0x5D7B Lo que se mueve el cursor
+C 0x5D7E la entrada que toca
+C 0x5D81 CURSOR: en que renglon esta
+C 0x5D85 CURSOR: en que renglon esta
+C 0x5D8D ULTIMO: el ultimo renglon
+C 0x5D90 llega?
+C 0x5D93 CURSOR, a cero
+C 0x5D94 CURSOR: en que renglon esta
+C 0x5D99 ULTIMO: el ultimo renglon
+C 0x5D9C CURSOR: en que renglon esta
+C 0x5D9F CURSOR: en que renglon esta
+C 0x5DA2 ELECCION: el renglon, con el bit 7 si es el segundo boton
+C 0x5DA5 A que altura va el cursor
+C 0x5DA8 la casilla 96
+C 0x5DAA Copia la casilla A a la direccion HL de la pantalla
+C 0x5DAE CURSOR, a cero
+C 0x5DAF CURSOR: en que renglon esta
+C 0x5DB2 ULTIMO: el ultimo renglon
+C 0x5DB5 del menu
+C 0x5DB8 del menu
+C 0x5DBB 2, para MENU_ESTADO
+C 0x5DBD MENU_ESTADO: 0 escribir, 1 elegir, 2 borrar
+C 0x5DC0 PIDE_MENU, a cero
+C 0x5DC1 PIDE_MENU
+C 0x5DC4 VENTANA, a cero
+C 0x5DC5 VENTANA: la de los numeros
+C 0x5DC8 Ocho renglones de espacios
+C 0x5DCC PIDE_MENU, a cero
+C 0x5DCD PIDE_MENU
+C 0x5DD0 CURSOR: en que renglon esta
+C 0x5DD3 ULTIMO: el ultimo renglon
+C 0x5DD6 ELECCION: el renglon, con el bit 7 si es el segundo boton
+C 0x5DDB ELECCION: el renglon, con el bit 7 si es el segundo boton
+C 0x5DE2 el numero, en 16 bits
+C 0x5DE4 X e Y del cursor en cada renglon
+C 0x5DE7 la entrada que toca
+C 0x5E03 que casillas: Once espacios
+C 0x5E06 cuantas 11
+C 0x5E09 B casillas seguidas
+C 0x5E11 filas que hay que borrar
+C 0x5E14 es cero?
+C 0x5E17 uno menos
+C 0x5E18 filas que hay que borrar
+C 0x5E1D MENU_ESTADO, a cero
+C 0x5E1E MENU_ESTADO: 0 escribir, 1 elegir, 2 borrar
+C 0x5E30 PIDE_TEXTO
+C 0x5E33 es cero?
+C 0x5E34 no toca
+C 0x5E35 PAUSA hasta la letra siguiente
+C 0x5E38 es cero?
+C 0x5E3B uno menos
+C 0x5E3C PAUSA hasta la letra siguiente
+C 0x5E40 ESPERA un boton
+C 0x5E43 es cero?
+C 0x5E46 PULSADOS: lo que se acaba de apretar
+C 0x5E49 el primer boton
+C 0x5E4C ESPERA un boton, a cero
+C 0x5E4D ESPERA un boton
+C 0x5E50 255, para SE_MUEVE
+C 0x5E52 SE_MUEVE: lo que habla mueve la boca
+C 0x5E55 el ritmo de la boca, a cero
+C 0x5E56 el ritmo de la boca
+C 0x5E59 TEXTO_ESTADO
+C 0x5E5C es cero?
+C 0x5E70 Ocho renglones de espacios
+C 0x5E73 1, para TEXTO_ESTADO
+C 0x5E75 TEXTO_ESTADO
+C 0x5E78 ALFABETO, a cero
+C 0x5E79 ALFABETO: el segundo
+C 0x5E7C RUIDITO en cada letra
+C 0x5E7F el ritmo de la boca
+C 0x5E82 255, para SE_MUEVE
+C 0x5E84 SE_MUEVE: lo que habla mueve la boca
+C 0x5E88 El siguiente byte del texto
+C 0x5EA8 Orden 3C
+C 0x5EB2 Orden 3B
+C 0x5EBC Orden 38
+C 0x5EC6 Orden 37
+C 0x5ED0 Orden 3A
+C 0x5EDA Orden 39
+C 0x5F04 Pinta la letra A
+C 0x5F0A RENGLON del texto
+C 0x5F0F RENGLON del texto
+C 0x5F12 El renglon A de la ventana
+C 0x5F15 8, para PAUSA hasta la letra siguiente
+C 0x5F17 PAUSA hasta la letra siguiente
+C 0x5F1A DEPRISA: los mensajes, el doble de rapidos
+C 0x5F1D es cero?
+C 0x5F21 6, para PAUSA hasta la letra siguiente
+C 0x5F23 PAUSA hasta la letra siguiente
+C 0x5F29 ALFABETO: el segundo
+C 0x5F2D ALFABETO: el segundo
+C 0x5F33 255, para RUIDITO en cada letra
+C 0x5F35 RUIDITO en cada letra
+C 0x5F3B INSERTO: esta escribiendo un texto dentro de otro
+C 0x5F3E es cero?
+C 0x5F41 SE_MUEVE, a cero
+C 0x5F42 SE_MUEVE: lo que habla mueve la boca
+C 0x5F45 1, para ESPERA un boton
+C 0x5F47 ESPERA un boton
+C 0x5F4A 3, para TEXTO_ESTADO
+C 0x5F4C TEXTO_ESTADO
+C 0x5F4F Cierra la boca al acabar el texto
+C 0x5F53 INSERTO, a cero
+C 0x5F54 INSERTO: esta escribiendo un texto dentro de otro
+C 0x5F57 ALFABETO: el segundo
+C 0x5F5A RUIDITO en cada letra
+C 0x5F5D a donde vuelve el texto
+C 0x5F60 TEXTO: por donde va; en las pantallas, el numero
+C 0x5F66 Espera un boton
+C 0x5F69 La flechita de abajo
+C 0x5F6D SE_MUEVE, a cero
+C 0x5F6E SE_MUEVE: lo que habla mueve la boca
+C 0x5F71 3, para TEXTO_ESTADO
+C 0x5F73 TEXTO_ESTADO
+C 0x5F76 60, para PAUSA hasta la letra siguiente
+C 0x5F78 PAUSA hasta la letra siguiente
+C 0x5F7B DEPRISA: los mensajes, el doble de rapidos
+C 0x5F7E es cero?
+C 0x5F80 30, para PAUSA hasta la letra siguiente
+C 0x5F82 PAUSA hasta la letra siguiente
+C 0x5F86 1, para ESPERA un boton
+C 0x5F88 ESPERA un boton
+C 0x5F8B Cierra la boca al acabar el texto
+C 0x5F8E la letra
+C 0x5F90 TEXTO_ESTADO
+C 0x5F93 SE_MUEVE: lo que habla mueve la boca
+C 0x5F96 la letra 235
+C 0x5F98 para X de la letra
+C 0x5F9B X de la letra
+C 0x5F9E Pinta la letra A
+C 0x5FA4 El renglon A de la ventana
+C 0x5FAA la letra 32
+C 0x5FAC Pinta la letra A
+C 0x5FB0 hasta acabar
+C 0x5FB8 1, para RENGLON del texto
+C 0x5FBA RENGLON del texto
+C 0x5FBD El renglon A de la ventana
+C 0x5FC1 ACUMULADOR del guion
+C 0x5FC8 Cuantas veces cabe C en A
+C 0x5FCC Los ceros de delante, como espacios
+C 0x5FD2 Cuantas veces cabe C en A
+C 0x5FD6 Los ceros de delante, como espacios
+C 0x5FDC Pinta la letra A
+C 0x5FEB la letra 32
+C 0x5FEE Pinta la letra A
+C 0x5FF6 Pinta la letra A
+C 0x5FFB el numero, en 16 bits
+C 0x6005 El acumulador, en tres cifras
+C 0x6008 el texto: "Pointo", en casillas propias
+C 0x600B Apunta por donde iba el texto
+C 0x6015 el texto: "Dameji", en casillas propias
+C 0x6018 Apunta por donde iba el texto
+C 0x6024 el texto: "Kujaku"
+C 0x6027 Apunta por donde iba el texto
+C 0x6033 255, para ALFABETO
+C 0x6035 ALFABETO: el segundo
+C 0x6038 el texto
+C 0x603B Apunta por donde iba el texto
+C 0x603F 1, para INSERTO
+C 0x6041 INSERTO: esta escribiendo un texto dentro de otro
+C 0x6044 TEXTO: por donde va; en las pantallas, el numero
+C 0x6048 a donde vuelve el texto
+C 0x604C TEXTO: por donde va; en las pantallas, el numero
+C 0x6050 Ocho renglones de espacios
+C 0x6053 PIDE_TEXTO, a cero
+C 0x6054 PIDE_TEXTO
+C 0x6059 ALFABETO: el segundo
+C 0x605C es cero?
+C 0x606B Que casilla es cada letra
+C 0x606E el numero, en 16 bits
+C 0x6070 la entrada que toca
+C 0x6073 11, para TANDA
+C 0x6075 TANDA: de que 256 casillas
+C 0x6078 X de la letra
+C 0x607E X de la letra
+C 0x608B X de la letra
+C 0x6094 la casilla
+C 0x6097 X de la letra
+C 0x609C Copia la casilla A a la direccion HL de la pantalla
+C 0x60A4 RUIDITO en cada letra
+C 0x60A7 es cero?
+C 0x60AC 0 es silencio
+C 0x60AF 4, para PAUSA hasta la letra siguiente
+C 0x60B1 PAUSA hasta la letra siguiente
+C 0x60B4 DEPRISA: los mensajes, el doble de rapidos
+C 0x60B7 es cero?
+C 0x60B9 2, para PAUSA hasta la letra siguiente
+C 0x60BB PAUSA hasta la letra siguiente
+C 0x60BF TEXTO: por donde va; en las pantallas, el numero
+C 0x60C3 El byte DE del guion
+C 0x60C6 TEXTO: por donde va; en las pantallas, el numero
+C 0x60CC el numero, en 16 bits
+C 0x60CE La altura de los ocho renglones
+C 0x60D1 la entrada que toca
+C 0x60D3 Y de la letra
+C 0x60D6 8, para X de la letra
+C 0x60D8 X de la letra
+C 0x60E4 VENTANA: la de los numeros
+C 0x60E7 es cero?
+C 0x60F1 PIDE_MENU
+C 0x60F4 es cero?
+C 0x60F5 no toca
+C 0x60F6 PULSADOS: lo que se acaba de apretar
+C 0x60F9 vale 64?
+C 0x60FC Ocho renglones de espacios
+C 0x60FF Los cuatro numeros
+C 0x6102 1, para VENTANA
+C 0x6104 VENTANA: la de los numeros
+C 0x6108 PULSADOS: lo que se acaba de apretar
+C 0x610B los botones o F1
+C 0x610E Ocho renglones de espacios
+C 0x6111 VENTANA, a cero
+C 0x6112 VENTANA: la de los numeros
+C 0x6116 "Tairyoku", "kiryoku", "kogekiryoku"
+C 0x6119 TEXTO: por donde va; en las pantallas, el numero
+C 0x611F El renglon A de la ventana
+C 0x6122 12, para X de la letra
+C 0x6124 X de la letra
+C 0x6127 El siguiente byte del texto
+C 0x612A que ha dicho?
+C 0x612D Pinta la letra A
+C 0x6132 48, para X de la letra
+C 0x6134 X de la letra
+C 0x6137 El siguiente byte del texto
+C 0x613A VIDA: la variable 00, la primera del guion
+C 0x613E el numero, en 16 bits
+C 0x6140 la entrada que toca
+C 0x6142 A, en tres cifras
+C 0x6148 La vida, con la barra
+C 0x6153 la letra 47
+C 0x6155 Pinta la letra A
+C 0x6158 FASE
+C 0x615C "20", "30"
+C 0x615F dos bytes por entrada
+C 0x6161 el numero, en 16 bits
+C 0x6163 la entrada que toca
+C 0x6164 la letra
+C 0x6167 Pinta la letra A
+C 0x616B la letra
+C 0x616C Pinta la letra A
+C 0x62A1 PIDE_PANTALLA
+C 0x62A4 es cero?
+C 0x62A5 no toca
+C 0x62A6 MPDATn.COM: la tanda de casillas de cada pantalla
+C 0x62A9 TEXTO: por donde va; en las pantallas, el numero
+C 0x62AD el numero, en 16 bits
+C 0x62B1 el byte de la pantalla: tanda, y bit 7 si es entera
+C 0x62B6 TANDA: de que 256 casillas
+C 0x62B9 FIGURA_1, a cero
+C 0x62BA FIGURA_1: 1 pedida, FFh puesta
+C 0x62BD FIGURA_2
+C 0x62C0 TEXTO: por donde va; en las pantallas, el numero
+C 0x62C3 es cero?
+C 0x62C6 El rectangulo del dibujo, en negro
+C 0x62C9 la paleta: Los colores del dibujo a cero
+C 0x62CC Los 16 colores de HL
+C 0x62CF PIDE_PANTALLA, a cero
+C 0x62D0 PIDE_PANTALLA
+C 0x62D8 la ultima pantalla
+C 0x62DB es cero?
+C 0x62DE TEXTO: por donde va; en las pantallas, el numero
+C 0x62E4 la ultima pantalla
+C 0x62E7 TEXTO: por donde va; en las pantallas, el numero
+C 0x62EC el numero, en 16 bits
+C 0x62EF MPDATn.COM: la direccion de cada pantalla
+C 0x62F2 la entrada que toca
+C 0x62F6 el byte de la pantalla: tanda, y bit 7 si es entera
+C 0x62F9 es cero?
+C 0x62FD Una pantalla de 32 x 26 casillas
+C 0x6302 14, para filas que faltan
+C 0x6304 filas que faltan
+C 0x6307 donde
+C 0x630A cuantas 18
+C 0x630E B casillas seguidas
+C 0x6319 MPDATn.COM: la tabla de las figuras
+C 0x631C la entrada que toca
+C 0x631E filas que faltan
+C 0x6321 uno menos
+C 0x6322 filas que faltan
+C 0x6327 la paleta: Los colores del dibujo a cero
+C 0x632A Los 16 colores de HL
+C 0x632D cuadros
+C 0x6330 Espera HL cuadros
+C 0x6333 Copia el dibujo montado aparte
+C 0x6336 cuadros
+C 0x6339 Espera HL cuadros
+C 0x633C MPDATn.COM: la tabla de las paletas
+C 0x6343 TEXTO: por donde va; en las pantallas, el numero
+C 0x6348 el numero, en 16 bits
+C 0x634F la direccion de la tabla
+C 0x6350 Los 16 colores de HL
+C 0x6353 PIDE_PANTALLA, a cero
+C 0x6354 PIDE_PANTALLA
+C 0x6378 estado: 1 pedida, FFh puesta
+C 0x637B es cero?
+C 0x6380 cuenta de la boca
+C 0x6384 cuenta de los ojos
+C 0x6388 cuenta de la tercera capa
+C 0x638C estado: 1 pedida, FFh puesta
+C 0x6390 Busca la ficha de la figura en MPDATn
+C 0x63A1 1, para MAR_ABIERTO
+C 0x63A3 MAR_ABIERTO
+C 0x63A6 0, para su cuenta
+C 0x63A8 su cuenta
+C 0x63AC por donde va la ficha
+C 0x63AF lo alto
+C 0x63B7 que capa se pinta
+C 0x63BE Pinta el rectangulo de casillas que viene
+C 0x63C7 por donde va la ficha
+C 0x63CA lo alto
+C 0x63D0 Se salta las que no tocan
+C 0x63D5 Los colores que trae
+C 0x63D9 estado: 1 pedida, FFh puesta
+C 0x63DD Monta la figura de FIGURA_DIR
+C 0x63E1 BRILLO: la figura que parpadea sola
+C 0x63E4 es cero?
+C 0x63E8 SE_MUEVE: lo que habla mueve la boca
+C 0x63EB mueve la boca
+C 0x63F0 cuenta de la boca
+C 0x63F3 cuenta de la boca
+C 0x63F6 vale 9?
+C 0x63FF cuenta de la boca
+C 0x6406 cuenta de los ojos
+C 0x6409 cuenta de los ojos
+C 0x640C vale 200?
+C 0x6415 cuenta de los ojos
+C 0x641C cuenta de la tercera capa
+C 0x641F cuenta de la tercera capa
+C 0x6422 vale 20?
+C 0x642A cuenta de la tercera capa
+C 0x6431 Busca la ficha de la figura en MPDATn
+C 0x6434 por donde va la ficha
+C 0x6437 lo alto
+C 0x643F que capa se pinta
+C 0x6446 Pinta el rectangulo de casillas que viene
+C 0x644E por donde va la ficha
+C 0x6451 lo alto
+C 0x6454 que capa se pinta
+C 0x645B Se salta las que no tocan
+C 0x6460 Busca la ficha de la figura en MPDATn
+C 0x6463 por donde va la ficha
+C 0x6466 lo alto
+C 0x646E que capa se pinta
+C 0x6475 Pinta el rectangulo de casillas que viene
+C 0x647D por donde va la ficha
+C 0x6480 lo alto
+C 0x6486 Con los cuatro bytes de su cabecera
+C 0x6489 Sin ellos
+C 0x648E Busca la ficha de la figura en MPDATn
+C 0x6491 por donde va la ficha
+C 0x6494 lo alto
+C 0x649C que capa se pinta
+C 0x64A3 Pinta el rectangulo de casillas que viene
+C 0x64AB por donde va la ficha
+C 0x64AE lo alto
+C 0x64B4 Con los cuatro bytes de su cabecera
+C 0x64B7 Sin ellos
+C 0x64BC MPDATn.COM: la tabla de las figuras
+C 0x64C3 que figura
+C 0x64C6 el numero, en 16 bits
+C 0x64C8 la entrada que toca
+C 0x64C9 la entrada que toca
+C 0x64CA la entrada que toca
+C 0x64CD TANDA: de que 256 casillas
+C 0x64D3 por donde va la ficha
+C 0x64D6 lo alto
+C 0x64DE por donde va la ficha
+C 0x64E1 lo alto
+C 0x64E4 cuenta de la tercera capa
+C 0x64E7 es cero?
+C 0x64EA Ancho
+C 0x64ED Sin ellos
+C 0x64F1 Sin ellos
+C 0x64F4 Ancho
+C 0x64FD alto
+C 0x6500 ancho
+C 0x6504 hasta acabar
+C 0x6506 por donde va la ficha
+C 0x6509 lo alto
+C 0x650E por donde va la ficha
+C 0x6511 lo alto
+C 0x6519 por donde va la ficha
+C 0x651C lo alto
+C 0x651F Ancho
+C 0x6523 ancho
+C 0x6526 ancho que falta
+C 0x6529 alto
+C 0x652C alto
+C 0x652F Fila
+C 0x6532 Fila a fila
+C 0x6536 fila
+C 0x6540 MPDATn.COM: la tabla de las figuras
+C 0x6543 la entrada que toca
+C 0x6544 hasta acabar
+C 0x6546 columna
+C 0x654E hasta acabar
+C 0x6550 a donde va
+C 0x6553 a donde va, lo alto
+C 0x6556 principio de la fila
+C 0x6559 lo alto
+C 0x655D Una casilla
+C 0x6563 a donde va
+C 0x6566 a donde va, lo alto
+C 0x6569 la entrada que toca
+C 0x656A a donde va
+C 0x656D a donde va, lo alto
+C 0x6570 ancho que falta
+C 0x6575 MPDATn.COM: la tabla de las figuras
+C 0x6578 principio de la fila
+C 0x657B lo alto
+C 0x657E la entrada que toca
+C 0x657F principio de la fila
+C 0x6582 lo alto
+C 0x6585 a donde va
+C 0x6588 a donde va, lo alto
+C 0x658B ancho
+C 0x658E ancho que falta
+C 0x6591 alto
+C 0x6597 por donde va la ficha
+C 0x659A lo alto
+C 0x659F por donde va la ficha
+C 0x65A2 lo alto
+C 0x65A7 que capa se pinta
+C 0x65CB cuenta de la boca
+C 0x65CE es cero?
+C 0x65DB cuenta de los ojos
+C 0x65DE es cero?
+C 0x65F1 por donde va la ficha
+C 0x65F4 lo alto
+C 0x65FC por donde va la ficha
+C 0x65FF lo alto
+C 0x6602 a donde va
+C 0x6605 a donde va, lo alto
+C 0x660C Copia la casilla A a la direccion HL de la pantalla
+C 0x6616 por donde va la ficha
+C 0x6619 lo alto
+C 0x661D por donde va la ficha
+C 0x6620 lo alto
+C 0x6626 desde cual
+C 0x6628 Desde el color D, los de HL hasta el FFh
+C 0x662C 11, para TANDA
+C 0x662E TANDA: de que 256 casillas
+C 0x6631 cuantas 14
+C 0x6633 donde
+C 0x6636 que casillas: Una fila vacia
+C 0x663B cuantas 18
+C 0x663D B casillas seguidas
+C 0x6642 MPDATn.COM: la tabla de las figuras
+C 0x6645 la entrada que toca
+C 0x6646 hasta acabar
+C 0x665D FUNDIDO
+C 0x6660 es cero?
+C 0x6661 no toca
+C 0x6662 su ritmo
+C 0x6665 uno mas
+C 0x6666 su ritmo
+C 0x6670 por que color va
+C 0x6679 por que color va
+C 0x667C los colores: Negro,
+C 0x667F Desde el color D, los de HL hasta el FFh
+C 0x6686 27 filas de casillas vacias
+C 0x6689 Los 32 sprites, fuera de la pantalla
+C 0x668C cuadros
+C 0x668F Espera HL cuadros
+C 0x6692 Los 32 sprites, de la copia en RAM a la VRAM
+C 0x6695 la paleta: La paleta del retrato
+C 0x6698 Los 16 colores de HL
+C 0x669B FUNDIDO, a cero
+C 0x669C FUNDIDO
+C 0x669F su ritmo
+C 0x66A2 por que color va
+C 0x66A5 FIGURA_1: 1 pedida, FFh puesta
+C 0x66A8 FIGURA_2
+C 0x66AB RETRATO: esta a la vista
+C 0x66AF BRILLO: la figura que parpadea sola
+C 0x66B6 como va
+C 0x66B9 su cuenta
+C 0x66C2 DADO: de 0 a 99, cambia en cada cuadro
+C 0x66C8 su cuenta
+C 0x66CC su cuenta
+C 0x66D0 como va
+C 0x66D3 la casilla
+C 0x66D5 TANDA: de que 256 casillas
+C 0x66DA donde
+C 0x66DD Copia la casilla A a la direccion HL de la pantalla
+C 0x66E4 su cuenta
+C 0x66E8 como va
+C 0x66EC la casilla
+C 0x66EE TANDA: de que 256 casillas
+C 0x66F1 la casilla 38
+C 0x66F3 donde
+C 0x66F6 Copia la casilla A a la direccion HL de la pantalla
+C 0x66FA como va
+C 0x6700 RETRATO: esta a la vista
+C 0x6703 es cero?
+C 0x6704 no toca
+C 0x6705 HABLA: el retrato mueve la boca
+C 0x6709 SE_MUEVE: lo que habla mueve la boca
+C 0x670E 255, para la boca se ha movido
+C 0x6710 la boca se ha movido
+C 0x6713 el ritmo de la boca
+C 0x6716 uno mas
+C 0x6717 el ritmo de la boca
+C 0x671D el ritmo de la boca, a cero
+C 0x671E el ritmo de la boca
+C 0x6721 11, para TANDA
+C 0x6723 TANDA: de que 256 casillas
+C 0x6726 CARA del retrato
+C 0x6729 vale 1?
+C 0x6737 Donde estan los ojos de cada cara
+C 0x673A La palabra A de la tabla DE
+C 0x673D cuantas
+C 0x673F donde
+C 0x6742 B casillas seguidas
+C 0x6745 2, para el byte de la pantalla
+C 0x6747 el byte de la pantalla: tanda, y bit 7 si es entera
+C 0x674A el numero, en 16 bits
+C 0x674C la boca, abierta o cerrada
+C 0x674F es cero?
+C 0x6755 la boca, abierta o cerrada
+C 0x675A 2, para el byte de la pantalla
+C 0x675C el byte de la pantalla: tanda, y bit 7 si es entera
+C 0x675F CARA del retrato
+C 0x6765 La palabra A de la tabla DE
+C 0x6768 donde
+C 0x676B cuantas
+C 0x676F B casillas seguidas
+C 0x677A el byte de la pantalla: tanda, y bit 7 si es entera
+C 0x677D uno menos
+C 0x677E el byte de la pantalla: tanda, y bit 7 si es entera
+C 0x6787 el numero, en 16 bits
+C 0x6789 la entrada que toca
+C 0x678E HABLA: el retrato mueve la boca
+C 0x6791 es cero?
+C 0x6792 no toca
+C 0x6793 la boca se ha movido
+C 0x6796 es cero?
+C 0x6798 RETRATO: esta a la vista
+C 0x679B es cero?
+C 0x679C no toca
+C 0x679D la boca se ha movido, a cero
+C 0x679E la boca se ha movido
+C 0x67A1 11, para TANDA
+C 0x67A3 TANDA: de que 256 casillas
+C 0x67A6 CARA del retrato
+C 0x67A9 Donde estan los ojos de cada cara
+C 0x67AC La palabra A de la tabla DE
+C 0x67AF cuantas
+C 0x67B1 donde
+C 0x67B4 B casillas seguidas
+C 0x67B7 CARA del retrato
+C 0x67BD La palabra A de la tabla DE
+C 0x67C0 donde
+C 0x67C3 cuantas
+C 0x67C6 cuantas
+C 0x67CA B casillas seguidas
+C 0x67D6 hasta acabar
+C 0x67DB CARA del retrato
+C 0x67DE vale 5?
+C 0x67E2 que casillas
+C 0x67E5 cuantas
+C 0x67E7 donde
+C 0x67EA B casillas seguidas
+C 0x6833 MAR_ABIERTO
+C 0x6836 es cero?
+C 0x6837 no toca
+C 0x6838 1, para que sprite toca
+C 0x683A que sprite toca
+C 0x683D su cuenta
+C 0x6840 es cero?
+C 0x6843 uno mas
+C 0x6844 su cuenta
+C 0x6850 uno mas
+C 0x6851 su cuenta
+C 0x6854 la ficha: La ficha de la barca
+C 0x6857 Lee la ficha
+C 0x685A Los colores de la figura, detras de sus numeros
+C 0x685D SPRITES, desde el decimotercero
+C 0x6861 Cuatro sprites, fuera
+C 0x6865 SPRITES, desde el segundo
+C 0x6869 Cuatro sprites, fuera
+C 0x686C SPRITES, desde el decimotercero
+C 0x6870 los cuatro valores: Y
+C 0x6873 Cuatro bytes, uno por sprite
+C 0x6876 su X
+C 0x687A los cuatro valores
+C 0x687D Cuatro bytes, uno por sprite
+C 0x6889 1, para su cuenta
+C 0x688B su cuenta
+C 0x688E SPRITES, desde el decimotercero
+C 0x6892 Cuatro sprites, fuera
+C 0x6895 SPRITES, desde el segundo
+C 0x6899 los cuatro valores: La Y de los cuatro
+C 0x689C Cuatro bytes, uno por sprite
+C 0x68A9 Y, o X
+C 0x68AF hasta acabar
+C 0x68B9 Y, o X
+C 0x68BE hasta acabar
+C 0x68F4 DESLIZA
+C 0x68F8 en marcha
+C 0x68FB es cero?
+C 0x68FD cuenta
+C 0x6900 cuenta
+C 0x6903 vale 60?
+C 0x6907 cuenta
+C 0x690A veces
+C 0x690D veces
+C 0x6910 vale 4?
+C 0x6914 SPRITES, desde el tercero
+C 0x6922 X
+C 0x6927 X
+C 0x692F hasta acabar
+C 0x6932 veces
+C 0x6936 en marcha
+C 0x693C estado: 1 pedida, FFh puesta
+C 0x6940 1, para que sprite toca
+C 0x6942 que sprite toca
+C 0x6945 Lee la ficha
+C 0x6948 Los colores de la figura, detras de sus numeros
+C 0x694D la X del segundo sprite
+C 0x6953 BIOS DISSCR
+C 0x695D la casilla
+C 0x6962 Copia la casilla A a la direccion HL de la pantalla
+C 0x696C hasta acabar
+C 0x6979 Los 16 colores de HL
+C 0x697C BIOS ENASCR
+C 0x6980 su cuenta
+C 0x6983 es cero?
+C 0x6986 uno menos
+C 0x6987 su cuenta
+C 0x698B OLEAJE
+C 0x698E es cero?
+C 0x698F no toca
+C 0x6992 que figura es
+C 0x6995 1, para FIGURA_1
+C 0x6997 FIGURA_1: 1 pedida, FFh puesta
+C 0x699A 60, para su cuenta
+C 0x699C su cuenta
+C 0x699F OLEAJE
+C 0x69A2 uno mas
+C 0x69A3 OLEAJE
+C 0x69A9 1, para OLEAJE
+C 0x69AB OLEAJE
+C 0x69AF REMOLINO: que dibujo
+C 0x69B2 es cero?
+C 0x69B3 no toca
+C 0x69B4 su cuenta
+C 0x69B7 uno mas
+C 0x69B8 su cuenta
+C 0x69BE su cuenta, a cero
+C 0x69BF su cuenta
+C 0x69C2 REMOLINO: que dibujo
+C 0x69CA 2, para REMOLINO
+C 0x69CC REMOLINO: que dibujo
+C 0x69CF la primera de sus figuras
+C 0x69D3 que figura es
+C 0x69D6 1, para FIGURA_1
+C 0x69D8 FIGURA_1: 1 pedida, FFh puesta
+C 0x69DC BARCA que cruza
+C 0x69E0 en marcha
+C 0x69E3 es cero?
+C 0x69E9 en marcha
+C 0x69ED la ficha: Su ficha
+C 0x69F0 1, para que sprite toca
+C 0x69F2 que sprite toca
+C 0x69F5 Lee la ficha
+C 0x69F8 Los colores de la figura, detras de sus numeros
+C 0x69FB SPRITES, desde el segundo
+C 0x69FF X
+C 0x6A03 X del siguiente
+C 0x6A08 cuenta
+C 0x6A0B cuenta
+C 0x6A0E vale 11?
+C 0x6A11 cuenta
+C 0x6A15 SPRITES, desde el cuarto
+C 0x6A1E X
+C 0x6A23 hasta acabar
+C 0x6A25 la X del cuarto sprite
+C 0x6A28 vale 32?
+C 0x6A2B en marcha
+C 0x6AA6 Dos intentos
+C 0x6AC0 Un sector, por MSX-DOS
+C 0x6AD9 el numero, en 16 bits
+C 0x6ADB Las sumas de los sectores 1
+C 0x6ADE la entrada que toca
+C 0x6AED hasta acabar
+C 0x6AF1 Lee ocho veces mas el sector
+C 0x6AF7 Lee ocho veces mas el sector
+C 0x6AFE hasta acabar
+C 0x6B0A Un sector, por MSX-DOS
+C 0x6B1A Un sector, por MSX-DOS
+C 0x6B1D Compara las dos lecturas
+C 0x6B48 BDOS: a donde lee
+C 0x6B4C la funcion del BDOS
+C 0x6B54 BDOS: lee sectores

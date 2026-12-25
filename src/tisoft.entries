@@ -1,0 +1,8 @@
+0x1000
+!tabla 0x1042 14  # pasos del titulo (CD1F)
+!tabla 0x1120 16  # 1112
+!tabla 0x1278 5   # 126B
+0x121E # suelta
+0x1230
+0x1342
+0x134D

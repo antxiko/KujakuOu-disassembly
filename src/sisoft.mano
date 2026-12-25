@@ -1,0 +1,59 @@
+# Notas a mano de SISOFT.COM
+B 0x1000 ===== Entre la fase 1 y la 2: dos letreros en kanji, el nombre del juego que sube y el subtitulo, "Iwato Shinzoku-hen" =====
+L 0x1000 escena  Un turno
+L 0x1017 escena_turno  Los siguientes
+L 0x101B escena_paso  Descuenta la espera, o da el paso
+L 0x1027 escena_salta  Por la tabla
+D 0x1037 0x1041 t_pasos  Los cinco pasos
+L 0x1041 s_acaba  Paso 4: a la etapa 3, la fase 2
+L 0x105F s_empieza  Paso 0: las variables, a cero
+L 0x1066 s_empieza_uno  Una mas
+L 0x106F s_prepara  Paso 2: prepara la parte que sube
+L 0x1080 pinta_fondo  Pinta 32 x 27 casillas de DE
+L 0x1092 pinta_fondo_fila  Una fila mas
+L 0x1094 pinta_fondo_casilla  Una casilla mas
+L 0x10CB s_dibujo  Paso 1: los dos letreros, que salen letra a letra
+D 0x10E0 0x10EA t_dibujo  Sus cinco partes
+L 0x10EA s_dibujo_fin  Borra y al paso siguiente
+L 0x10FA s_dibujo_1  Empieza el primero: 47 letras
+L 0x111A s_dibujo_1_trozo  Una letra mas
+L 0x1127 s_dibujo_1_fin  Cien cuadros parado
+L 0x1132 s_dibujo_2  El segundo: 40 letras
+L 0x1149 s_dibujo_2_trozo  Una letra mas
+L 0x1156 s_dibujo_2_fin  Doscientos cuadros parado
+L 0x1161 trozo  Pinta la letra de la lista, con un ruidito, y espera 15 cuadros
+L 0x117C pinta_rectangulo  Ancho, alto, sitio y casillas
+L 0x1185 pinta_rectangulo_fila  Una fila mas
+L 0x119E paleta_1  La paleta de los letreros
+D 0x11A5 0x11D5 p_dibujo  Dieciseis colores a tres bytes
+D 0x11D5 0x11E0 sobra  Restos: ceros
+D 0x11E0 0x1358 l_dibujo_1  Las 47 letras del primero: ancho, alto, sitio y cuatro casillas
+F 0x11E0 8
+D 0x1358 0x1498 l_dibujo_2  Las 40 del segundo
+F 0x1358 8
+L 0x1498 s_sube  Paso 3: la parte que sube
+D 0x14AE 0x14B6 t_sube  Sus cuatro partes
+L 0x14B6 u_empieza  Paleta, musica 0 y el nombre del juego, "Kujaku Ou" en vertical
+L 0x14C2 u_empieza_uno  Una variable mas a cero
+L 0x14ED u_sube  Una linea mas
+L 0x14F9 u_final  La ultima pantalla, entera
+L 0x1525 u_espera  3097 cuadros mirandola
+D 0x1530 0x153B sobra_2  Ceros y unos sueltos
+L 0x153B desplaza  R#23: la pantalla sube una linea
+C 0x153F R#23: por que linea se empieza a ver
+L 0x155B desplaza_fila  Cada ocho lineas, una fila nueva de casillas por abajo
+L 0x159D siguiente_fila  Copia las 22 casillas de la fila que toca
+L 0x15A4 siguiente_fila_borra  La borra
+L 0x15AE siguiente_fila_casilla  FEh acaba la fila; FFh, el dibujo
+L 0x15B9 siguiente_fila_fin  La proxima vez, la siguiente
+L 0x15C2 siguiente_fila_pon  Una mas
+L 0x15C8 paleta_2  La paleta de lo que sube
+L 0x15CF paleta_3  La de la ultima pantalla
+D 0x15D6 0x1606 p_sube  Dieciseis colores a tres bytes
+D 0x1606 0x1636 p_final  Otros dieciseis
+D 0x1636 0x1A64 m_sube  "Kujaku Ou", en vertical, fila a fila, con FEh al final de cada una
+D 0x1A64 0x1DE4 m_final  "Kujaku Ou" con "Iwato Shinzoku-hen" (la parte del clan divino Iwato) encima: 28 filas de 32 casillas
+F 0x1A64 32
+L 0x1DE4 borra  32 filas vacias
+L 0x1DE9 borra_fila  Una mas
+D 0x1DFC 0x1E20 t_vacia  Una fila vacia y cuatro ceros

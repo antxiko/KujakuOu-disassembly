@@ -1,0 +1,4 @@
+0x1000
+!tabla 0x1037 5   # pasos (CD1F)
+!tabla 0x10E0 5   # escenas (CD21)
+!tabla 0x14AE 4   # CD2B

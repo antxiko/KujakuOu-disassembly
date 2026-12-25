@@ -1,0 +1,267 @@
+# Notas a mano de SISOFT.COM
+B 0x1000 ===== Entre la fase 1 y la 2: dos letreros en kanji, el nombre del juego que sube y el subtitulo, "Iwato Shinzoku-hen" =====
+L 0x1000 escena  Un turno
+L 0x1017 escena_turno  Los siguientes
+L 0x101B escena_paso  Descuenta la espera, o da el paso
+L 0x1027 escena_salta  Por la tabla
+D 0x1037 0x1041 t_pasos  Los cinco pasos
+L 0x1041 s_acaba  Paso 4: a la etapa 3, la fase 2
+L 0x105F s_empieza  Paso 0: las variables, a cero
+L 0x1066 s_empieza_uno  Una mas
+L 0x106F s_prepara  Paso 2: prepara la parte que sube
+L 0x1080 pinta_fondo  Pinta 32 x 27 casillas de DE
+L 0x1092 pinta_fondo_fila  Una fila mas
+L 0x1094 pinta_fondo_casilla  Una casilla mas
+L 0x10CB s_dibujo  Paso 1: los dos letreros, que salen letra a letra
+D 0x10E0 0x10EA t_dibujo  Sus cinco partes
+L 0x10EA s_dibujo_fin  Borra y al paso siguiente
+L 0x10FA s_dibujo_1  Empieza el primero: 47 letras
+L 0x111A s_dibujo_1_trozo  Una letra mas
+L 0x1127 s_dibujo_1_fin  Cien cuadros parado
+L 0x1132 s_dibujo_2  El segundo: 40 letras
+L 0x1149 s_dibujo_2_trozo  Una letra mas
+L 0x1156 s_dibujo_2_fin  Doscientos cuadros parado
+L 0x1161 trozo  Pinta la letra de la lista, con un ruidito, y espera 15 cuadros
+L 0x117C pinta_rectangulo  Ancho, alto, sitio y casillas
+L 0x1185 pinta_rectangulo_fila  Una fila mas
+L 0x119E paleta_1  La paleta de los letreros
+D 0x11A5 0x11D5 p_dibujo  Dieciseis colores a tres bytes
+D 0x11D5 0x11E0 sobra  Restos: ceros
+D 0x11E0 0x1358 l_dibujo_1  Las 47 letras del primero: ancho, alto, sitio y cuatro casillas
+F 0x11E0 8
+D 0x1358 0x1498 l_dibujo_2  Las 40 del segundo
+F 0x1358 8
+L 0x1498 s_sube  Paso 3: la parte que sube
+D 0x14AE 0x14B6 t_sube  Sus cuatro partes
+L 0x14B6 u_empieza  Paleta, musica 0 y el nombre del juego, "Kujaku Ou" en vertical
+L 0x14C2 u_empieza_uno  Una variable mas a cero
+L 0x14ED u_sube  Una linea mas
+L 0x14F9 u_final  La ultima pantalla, entera
+L 0x1525 u_espera  3097 cuadros mirandola
+D 0x1530 0x153B sobra_2  Ceros y unos sueltos
+L 0x153B desplaza  R#23: la pantalla sube una linea
+C 0x153F R#23: por que linea se empieza a ver
+L 0x155B desplaza_fila  Cada ocho lineas, una fila nueva de casillas por abajo
+L 0x159D siguiente_fila  Copia las 22 casillas de la fila que toca
+L 0x15A4 siguiente_fila_borra  La borra
+L 0x15AE siguiente_fila_casilla  FEh acaba la fila; FFh, el dibujo
+L 0x15B9 siguiente_fila_fin  La proxima vez, la siguiente
+L 0x15C2 siguiente_fila_pon  Una mas
+L 0x15C8 paleta_2  La paleta de lo que sube
+L 0x15CF paleta_3  La de la ultima pantalla
+D 0x15D6 0x1606 p_sube  Dieciseis colores a tres bytes
+D 0x1606 0x1636 p_final  Otros dieciseis
+D 0x1636 0x1A64 m_sube  "Kujaku Ou", en vertical, fila a fila, con FEh al final de cada una
+D 0x1A64 0x1DE4 m_final  "Kujaku Ou" con "Iwato Shinzoku-hen" (la parte del clan divino Iwato) encima: 28 filas de 32 casillas
+F 0x1A64 32
+L 0x1DE4 borra  32 filas vacias
+L 0x1DE9 borra_fila  Una mas
+D 0x1DFC 0x1E20 t_vacia  Una fila vacia y cuatro ceros
+# --- lo de aqui abajo lo escribe tools/anota.py: no tocar a mano ---
+C 0x1000 EN_MARCHA: la etapa ya ha empezado
+C 0x1003 vale 0?
+C 0x1007 0, para ESPERA
+C 0x1009 ESPERA, en cuadros
+C 0x100F PASO
+C 0x1012 1, para EN_MARCHA
+C 0x1014 EN_MARCHA: la etapa ya ha empezado
+C 0x1017 Descuenta la espera, o da el paso
+C 0x101B ESPERA, en cuadros
+C 0x1023 ESPERA, en cuadros
+C 0x1027 PASO
+C 0x102A dos bytes por entrada
+C 0x102C el numero, en 16 bits
+C 0x102E Los cinco pasos
+C 0x1031 la entrada que toca
+C 0x1035 la direccion de la tabla
+C 0x1036 a la rutina de la tabla
+C 0x1041 p_calla: Calla
+C 0x1044 32 filas vacias
+C 0x1047 el registro del VDP
+C 0x1049 el valor 40
+C 0x104B p_registro: Registro C del VDP = B
+C 0x104E 3, para ETAPA
+C 0x1050 ETAPA
+C 0x1053 0, para CARGADA
+C 0x1055 CARGADA: la etapa esta en memoria
+C 0x1058 EN_MARCHA: la etapa ya ha empezado
+C 0x105B sin uso conocido
+C 0x105F ESPERA, en cuadros
+C 0x1068 hasta acabar
+C 0x106A PASO
+C 0x106F SUBE: en marcha
+C 0x1073 en marcha
+C 0x1077 que parte
+C 0x107B PASO
+C 0x1080 para principio de la fila
+C 0x1083 principio de la fila
+C 0x1086 a donde va la casilla
+C 0x1089 que casilla de la lista
+C 0x108C la lista de casillas
+C 0x1094 la lista de casillas
+C 0x1098 donde
+C 0x109B la entrada que toca
+C 0x109C la casilla
+C 0x109D donde
+C 0x10A1 p_pinta_casilla: La casilla A en HL
+C 0x10A5 a donde va la casilla
+C 0x10A8 el numero, en 16 bits
+C 0x10AD a donde va la casilla
+C 0x10B0 que casilla de la lista
+C 0x10B4 que casilla de la lista
+C 0x10B7 hasta acabar
+C 0x10B9 principio de la fila
+C 0x10BC ocho lineas mas abajo: una fila de casillas
+C 0x10BF la entrada que toca
+C 0x10C0 principio de la fila
+C 0x10C3 a donde va la casilla
+C 0x10CB 4, para TANDA
+C 0x10CD TANDA: de que 256 casillas
+C 0x10D0 OPCION, o por que dibujo va
+C 0x10D3 dos bytes por entrada
+C 0x10D5 el numero, en 16 bits
+C 0x10D7 Sus cinco partes
+C 0x10DA la entrada que toca
+C 0x10DE la direccion de la tabla
+C 0x10DF a la rutina de la tabla
+C 0x10EA Restos
+C 0x10ED 32 filas vacias
+C 0x10F0 1, para ESPERA
+C 0x10F2 ESPERA, en cuadros
+C 0x10F5 PASO
+C 0x10FA p_apaga: Apaga la pantalla
+C 0x10FD Restos
+C 0x1100 32 filas vacias
+C 0x1103 La paleta de los letreros
+C 0x1106 p_enciende: Enciende la pantalla
+C 0x1109 1, para OPCION
+C 0x110B OPCION, o por que dibujo va
+C 0x110E Las 47 letras del primero
+C 0x1111 la lista de trozos
+C 0x1114 48, para cuantos trozos faltan
+C 0x1116 cuantos trozos faltan
+C 0x111A cuantos trozos faltan
+C 0x111D uno menos
+C 0x111E cuantos trozos faltan
+C 0x1123 Pinta la letra de la lista, con un ruidito,
+C 0x1127 2, para OPCION
+C 0x1129 OPCION, o por que dibujo va
+C 0x112C 100, para ESPERA
+C 0x112E ESPERA, en cuadros
+C 0x1132 Restos
+C 0x1135 32 filas vacias
+C 0x1138 3, para OPCION
+C 0x113A OPCION, o por que dibujo va
+C 0x113D Las 40 del segundo
+C 0x1140 la lista de trozos
+C 0x1143 41, para cuantos trozos faltan
+C 0x1145 cuantos trozos faltan
+C 0x1149 cuantos trozos faltan
+C 0x114C uno menos
+C 0x114D cuantos trozos faltan
+C 0x1152 Pinta la letra de la lista, con un ruidito,
+C 0x1156 4, para OPCION
+C 0x1158 OPCION, o por que dibujo va
+C 0x115B 200, para ESPERA
+C 0x115D ESPERA, en cuadros
+C 0x1161 el rectangulo
+C 0x1164 Ancho, alto, sitio
+C 0x1167 la lista de trozos
+C 0x116E la lista de trozos
+C 0x1171 el ruido 12
+C 0x1173 p_ruido: Ruido A
+C 0x1176 15, para ESPERA
+C 0x1178 ESPERA, en cuadros
+C 0x1188 p_pinta_fila: B casillas de DE en HL
+C 0x118E el numero, en 16 bits
+C 0x1190 la entrada que toca
+C 0x1194 ocho lineas mas abajo: una fila de casillas
+C 0x1197 la entrada que toca
+C 0x119E la paleta: Dieciseis colores a tres bytes
+C 0x11A1 p_paleta_3: Paleta de 16 colores a tres bytes
+C 0x1498 SUBE: en marcha
+C 0x149B vale 0?
+C 0x149E PARTE
+C 0x14A1 dos bytes por entrada
+C 0x14A3 el numero, en 16 bits
+C 0x14A5 Sus cuatro partes
+C 0x14A8 la entrada que toca
+C 0x14AC la direccion de la tabla
+C 0x14AD a la rutina de la tabla
+C 0x14B6 5, para TANDA
+C 0x14B8 TANDA: de que 256 casillas
+C 0x14BF SUBE: en marcha
+C 0x14C3 hasta acabar
+C 0x14C5 La paleta de lo que sube
+C 0x14C8 el registro del VDP
+C 0x14CA el valor 42
+C 0x14CC p_registro: Registro C del VDP = B
+C 0x14CF la musica
+C 0x14D1 p_musica: Musica A
+C 0x14D4 "Kujaku Ou", en vertical, fila a fila, con FEh al final de cada 
+C 0x14D7 por donde va el texto
+C 0x14DA 1, para SUBE
+C 0x14DC SUBE: en marcha
+C 0x14DF PARTE
+C 0x14E2 255, para la linea de la ultima fila pintada
+C 0x14E4 la linea de la ultima fila pintada
+C 0x14E7 0, para VELOCIDAD
+C 0x14E9 VELOCIDAD: cuadros por linea
+C 0x14ED 5, para TANDA
+C 0x14EF TANDA: de que 256 casillas
+C 0x14F2 Cada ocho lineas, una fila nueva de casillas por abajo
+C 0x14F5 R#23
+C 0x14F9 6, para TANDA
+C 0x14FB TANDA: de que 256 casillas
+C 0x14FE p_apaga: Apaga la pantalla
+C 0x1501 el valor
+C 0x1503 el registro del VDP 23
+C 0x1505 p_registro: Registro C del VDP = B
+C 0x1510 p_borra_sprites: BIOS CLRSPR
+C 0x1513 las casillas: "Kujaku Ou" con "Iwato Shinzoku-hen"
+C 0x1516 Pinta 32 x 27 casillas de DE
+C 0x1519 La de la ultima pantalla
+C 0x151C p_enciende: Enciende la pantalla
+C 0x151F 3, para PARTE
+C 0x1521 PARTE
+C 0x1525 para ESPERA
+C 0x1528 ESPERA, en cuadros
+C 0x152B PASO
+C 0x153B LINEA por la que va
+C 0x153E el valor
+C 0x1541 p_registro: Registro C del VDP = B
+C 0x1544 cuenta de cuadros
+C 0x1549 cuenta de cuadros
+C 0x154D VELOCIDAD: cuadros por linea
+C 0x1550 cuenta de cuadros
+C 0x1553 LINEA por la que va
+C 0x1557 LINEA por la que va
+C 0x155B LINEA por la que va
+C 0x155F la linea de la ultima fila pintada
+C 0x1567 Copia las 22 casillas de la fila que toca
+C 0x156A LINEA por la que va
+C 0x1572 el numero, en 16 bits
+C 0x1590 que casillas 28
+C 0x1593 la entrada que toca
+C 0x1594 que casillas
+C 0x1597 cuantas 22
+C 0x1599 p_pinta_fila: B casillas de DE en HL
+C 0x15A1 FILA: las 22 casillas
+C 0x15A6 hasta acabar
+C 0x15A8 FILA: las 22 casillas
+C 0x15AB por donde va el texto
+C 0x15B3 2, para PARTE
+C 0x15B5 PARTE
+C 0x15BE por donde va el texto
+C 0x15C8 la paleta: Dieciseis colores a tres bytes
+C 0x15CB p_paleta_3: Paleta de 16 colores a tres bytes
+C 0x15CF la paleta: Otros dieciseis
+C 0x15D2 p_paleta_3: Paleta de 16 colores a tres bytes
+C 0x1DE4 cuantas 32
+C 0x1DE6 donde
+C 0x1DE9 que casillas: Una fila vacia
+C 0x1DEE cuantas 32
+C 0x1DF0 p_pinta_fila: B casillas de DE en HL
+C 0x1DF5 ocho lineas mas abajo: una fila de casillas
+C 0x1DF8 la entrada que toca
+C 0x1DF9 hasta acabar

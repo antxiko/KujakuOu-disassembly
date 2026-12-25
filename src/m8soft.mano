@@ -1,0 +1,238 @@
+# Notas a mano de M8SOFT.COM
+B 0x1000 ===== La batalla final: las ocho cabezas de Orochi contra el Taikun =====
+L 0x1000 batalla  Un turno: la batalla, los textos y los menus
+L 0x100A turno_batalla  Mueve el dado y, la primera vez, lo prepara todo
+C 0x100A el dado: se le suma el registro R en cada cuadro
+C 0x1017 ya esta en marcha?
+L 0x102B turno_batalla_sigue  Los turnos siguientes
+L 0x102F paso_batalla  Un paso de la batalla; IY apunta a la ficha (0xCD52)
+C 0x1042 las letras de aqui son de la tanda 5
+C 0x104A si toca elegir ordenes, manda la otra tarea
+D 0x105E 0x1078 t_pasos  Los trece pasos
+L 0x1078 b_empieza  Paso 0: los sprites, la pantalla, la musica y las fuerzas de cada uno
+C 0x1086 los dibujos de los sprites
+C 0x1092 ocho cabezas, cuatro bytes cada una
+L 0x1094 b_empieza_cabeza  Una mas: despierta, con la orden 0
+L 0x10AC b_empieza_ficha  La ficha de la batalla, a cero
+C 0x10B0 la musica 3
+C 0x10C5 la vida de Kujaku, mas 50
+C 0x10D2 la del Taikun: 400
+C 0x10D8 a elegir ordenes
+L 0x10E1 esconde  Los 32 sprites, fuera
+L 0x10E9 esconde_uno  Uno mas
+L 0x10EF b_turnos  Paso 1: sortea en que orden actuan
+C 0x10F2 uno de cuatro
+L 0x1100 b_siguiente  Paso 2: quien va ahora
+C 0x1119 diez turnos por ronda
+D 0x112E 0x1156 t_turnos  Cuatro ordenes de diez turnos: de 0 a 7, las cabezas; el 8 es el Taikun, que actua dos veces por ronda
+L 0x1156 b_que_dice  Paso 3: el mensaje de lo que hace
+C 0x115D el Taikun: uno de sus cuatro ataques
+L 0x116C b_que_dice_cabeza  Una cabeza: su orden
+C 0x1172 inmovilizada?
+L 0x117E b_que_dice_quieta  Un turno menos quieta; al llegar a cero, recobra las fuerzas
+L 0x118B b_que_dice_ya  A escribirlo
+L 0x1194 b_escribe  Paso 4: espera a que se escriba
+L 0x11A5 b_empieza_golpe  Paso 5: el dibujo y el ruido del ataque
+L 0x11C5 b_empieza_golpe_ya  Al siguiente paso
+L 0x11CA b_fuego  Llamas: parpadea el color de fondo, ruido 3
+L 0x11DE b_rayo  Rayo: ruido 1
+L 0x11F2 b_embiste  Embestida: la cabeza salta, ruido 17h
+C 0x11F8 una de tres posturas
+D 0x1211 0x1221 t_postura  Que postura sale
+L 0x1221 b_golpe  Paso 6: espera a que acabe el dibujo
+L 0x1241 b_golpe_ya  Al siguiente
+L 0x1246 b_golpe_fuego  Hasta que pare el parpadeo
+L 0x124E b_golpe_rayo  Igual
+L 0x1256 b_golpe_embiste  Mueve la cabeza
+L 0x1261 b_danio  Paso 7: reparte el danio
+C 0x126B segun el ataque del Taikun
+L 0x127D b_danio_cabeza  El de una cabeza, segun su orden
+L 0x1296 b_danio_ya  A escribir el resultado
+L 0x129F b_danio_fuego  Llamas: 18 a 21, y falla 4 de cada 16
+L 0x12B3 b_danio_rayo  Rayo: 48 a 60, y falla 8 de cada 16
+L 0x12C7 b_danio_embiste  Embestida: 90 a 120, y falla 12 de cada 16; si falla, la cabeza se queda quieta de uno a tres turnos
+L 0x12EF b_ataque_0  Suelta energia: con tres cabezas defendiendo, no llega
+L 0x1304 b_ataque_1  La bola: hacen falta seis
+L 0x1319 b_ataque_2  La masa: harian falta nueve, y son ocho: siempre puede llegar
+L 0x132E b_ataque_3  La energia negativa: pasa a probar con cada cabeza
+D 0x1337 0x133D t_danio_0  Que tabla toca segun cuantas defienden (de 0 a 2)
+D 0x133D 0x1349 t_danio_1  De 0 a 5
+D 0x1349 0x135B t_danio_2  De 0 a 8
+D 0x135B 0x136B t_quieta_embiste  Cuantos turnos se queda quieta
+L 0x136B danio_a_kujaku  Busca la tabla y le quita vida a Kujaku
+L 0x1382 sortea_danio  Uno de los dieciseis numeros de la tabla: 0 es que falla
+L 0x13A9 quita_al_taikun  Se lo quita al Taikun, sin bajar de cero
+L 0x13AE quita_a_kujaku  O a Kujaku
+L 0x13BE quita_a_kujaku_ya  Lo apunta
+D 0x13C3 0x13F3 t_ataques  Los danios de las tres ordenes: llamas, rayo y embestida
+D 0x13F3 0x14E3 t_danios  Los del Taikun, segun el ataque y cuantas cabezas defienden
+F 0x13C3 16
+F 0x13F3 16
+L 0x14E3 b_resultado  Paso 8: el mensaje del resultado
+L 0x1505 b_resultado_escribe  Espera a que se escriba
+L 0x150E b_resultado_ya  Una embestida acertada tambien deja quieta a la cabeza hasta el turno siguiente
+L 0x1520 b_comprueba  Paso 9: alguno a cero?
+C 0x1520 Kujaku
+C 0x1528 el Taikun
+C 0x1530 diez turnos: a elegir otra vez
+L 0x1540 b_otro_turno  El siguiente
+L 0x1548 b_pierde  FEh: Kujaku ha caido
+L 0x154D b_gana  FFh: el Taikun ha caido
+L 0x1552 b_negativa  Paso 10: la energia negativa contra una cabeza
+C 0x1572 de 0 a 3 turnos quieta; 0 es que la rechaza
+L 0x1586 b_negativa_ya  A escribirlo
+D 0x158F 0x159F t_quieta  Cuantos turnos
+L 0x159F b_negativa_escribe  Paso 11: espera
+L 0x15AD b_negativa_siguiente  Paso 12: la cabeza siguiente, hasta ocho
+L 0x15BF ficha_cabeza  IX = la ficha de la cabeza que actua (0xCD66 + 4 x n): despierta, orden, turnos quieta
+L 0x15C9 ficha_cabeza_n  Por cuatro
+L 0x15D5 borra_golpe  La ficha del golpe, a cero
+L 0x15DC borra_golpe_uno  Un byte mas
+L 0x15E1 pinta_fondo  La pantalla de la batalla: 32 x 26 casillas
+L 0x15F3 pinta_fondo_fila  Una fila mas
+L 0x15F5 pinta_fondo_casilla  Una casilla mas
+L 0x162C colores_16  Los colores de linea de un sprite
+L 0x1658 mueve_cabeza  La embestida: cambia de postura cada ocho cuadros
+L 0x167A mueve_cabeza_acaba  Vuelve a su sitio
+L 0x1682 mueve_cabeza_empieza  Por que postura empieza
+D 0x1699 0x169C t_mueve  Las tres series de cinco posturas
+L 0x169C mueve_cabeza_sigue  La siguiente postura
+L 0x16C2 mueve_cabeza_fin  Ya estan las cinco
+D 0x16C8 0x16E6 t_posturas  Donde esta cada postura
+L 0x16E6 sprites_quietos  Los 26 sprites en su sitio
+L 0x16F9 sprites_quietos_color  Los colores de uno mas
+D 0x170D 0x1775 t_sprites  Y, X, dibujo y color de los 26
+L 0x1775 cambia_sprites  Mueve los sprites de la lista HL: numero, Y y X, hasta un FEh
+D 0x1790 0x18B9 posturas  Las quince posturas: numero de sprite, Y y X
+L 0x18B9 cede_b  Le deja el turno al bucle principal
+B 0x18CA ===== Elegir las ordenes: ocho menus, uno por cabeza =====
+L 0x18CA turno_ordenes  Le da el turno a la otra tarea, y la primera vez la pone en marcha
+L 0x18E2 ordenes  Pinta el retrato y pregunta cabeza por cabeza
+L 0x1905 orden_cabeza  La que toca
+C 0x1917 esta despierta?
+C 0x191D "esta inmovilizada", y a otra
+L 0x1930 orden_menu  El menu de cinco renglones
+C 0x193E con el segundo boton, a la cabeza anterior
+L 0x1948 orden_elegida  El quinto renglon solo ensenya la vida
+L 0x195A orden_apunta  La orden de esta cabeza
+L 0x195D orden_siguiente  La siguiente
+C 0x1967 cuantas defienden
+L 0x1973 cuenta_defensas  Una mas
+L 0x1977 cuenta_defensas_uno  Las ocho
+L 0x1984 ordenes_fin  Hasta la proxima ronda
+L 0x1987 escribe_mensaje  El mensaje A de JKDATA.COM (0x3000), y espera a que se escriba
+C 0x1992 las direcciones estan pensadas para 0xB000
+L 0x1996 escribe_texto  El texto HL
+L 0x19A4 pide  Enciende la peticion y espera
+L 0x19A6 pide_uno  Un turno mas
+L 0x19AE abre_menu  El menu A de JKDATA.COM
+L 0x19CC acaba_batalla  Ha ganado (FFh) o ha perdido
+C 0x19DA la musica 9
+C 0x19DF "es una herida mortal"
+L 0x19E7 acaba_apaga  Apaga los colores uno a uno
+L 0x19F2 acaba_apaga_espera  Cinco cuadros
+C 0x1A0D otra vez a la fase 7
+C 0x1A15 que el guion sepa que viene de perder
+L 0x1A1A acaba_espera  Hasta que se cargue
+L 0x1A1F gana  Los destellos, y a la etapa siguiente: el final
+L 0x1A38 copia_habla  Copia de la orden 3B de MAIN.COM. No la llama nadie
+L 0x1A40 copia_ret  Un `ret`. No lo llama nadie
+D 0x1A41 0x1A71 copias_viejas  Mas copias de ordenes de MAIN.COM, con las direcciones de aqui: 37, 38, 39 y 3A. No las llama nadie
+L 0x1A71 copia_relampago  Copia de la orden 49. No la llama nadie
+L 0x1A73 copia_relampago_uno  Uno mas
+L 0x1A93 borra_ventanas  La ventana del menu y la de abajo
+L 0x1A98 borra_ventanas_menu  Una fila mas
+L 0x1AAF borra_ventanas_texto  Una fila mas
+D 0x1AC2 0x1AE2 t_vacia  Una fila vacia
+L 0x1AE2 escribe_resultado  Escribe el mensaje de la ficha con su numero y su cabeza
+L 0x1B1E escribe_resultado_espera  Ya esta?
+L 0x1B29 retrato  El retrato, abajo a la derecha
+L 0x1B38 retrato_fila  Una fila mas
+D 0x1B65 0x1BA5 t_retrato_b  Sus 64 casillas
+D 0x1BA5 0x1BA6 t_retrato_b_sobra  Un cero
+L 0x1BA6 destellos_final  Diez tandas de destellos
+L 0x1BB0 destellos_final_uno  Una mas
+L 0x1BB9 destellos_final_ruido  Con ruido, en tres de ellas
+L 0x1BBE destellos_final_pide  El destello lo hace MAIN.COM en su interrupcion
+L 0x1BC3 destellos_final_espera  Hasta que acabe
+D 0x1BCF 0x1BFB t_muere  "Es una herida mortal: Kujaku se queda sin fuerzas..."
+L 0x1BFB paleta_batalla  La paleta
+D 0x1C0D 0x1C3D p_batalla  Los 16 colores, a tres bytes
+D 0x1C3D 0x1F7D m_batalla  La pantalla: 26 filas de 32 casillas
+F 0x1C3D 32
+B 0x1F7D ===== Los textos y los menus: copia de los de MAIN.COM (0x5E30 y 0x5C49), con otro juego de letras y los mensajes en la RAM =====
+L 0x1F7D b_texto  Turno de los textos
+L 0x1F8D b_texto_boton  Si espera un boton
+L 0x1FA5 b_texto_estado  Segun el estado
+L 0x1FBC b_texto_empieza  Borra la ventana
+L 0x1FCE b_texto_letra  La letra siguiente
+C 0x1FD1 `*`: el numero de la cabeza. En MAIN.COM no esta
+L 0x1FF6 b_texto_menor  Las marcas de la boca, aqui, no hacen nada
+L 0x1FFD b_texto_2  Nada
+L 0x2004 b_texto_3  Nada
+L 0x200B b_texto_4  Nada
+L 0x2012 b_texto_5  Nada
+L 0x2019 b_texto_6  Las demas
+C 0x2036 04h: como el 0Ah, pero sigue solo
+L 0x2045 b_texto_renglon  Renglon nuevo
+L 0x2064 b_texto_alfabeto  El otro alfabeto
+L 0x206E b_texto_acaba  Espera un boton
+L 0x2083 b_texto_vuelve  Vuelve del inserto
+L 0x2090 b_texto_flecha_acaba  Con flechita
+L 0x2097 b_texto_solo  Al cabo de un segundo
+L 0x20B0 b_texto_pagina  Otra ventana
+L 0x20BD b_texto_flecha  La flechita
+L 0x20C9 b_borra  Borra la ventana
+L 0x20D5 b_borra_filas  Seis filas
+L 0x20DA b_borra_fila  Una mas
+D 0x20ED 0x2105 t_vacia_2  Una fila vacia
+L 0x2105 b_inserta_cabeza  El numero de la cabeza, de 1 a 8
+L 0x210F b_escribe_numero  Tres cifras
+L 0x212E b_escribe_cifra  Sin ceros delante
+L 0x2141 b_escribe_cifra_ya  Ya no son de delante
+L 0x2149 b_divide  Cuantas veces cabe
+L 0x214B b_divide_resta  Una mas
+L 0x2151 b_divide_ya  Lo que sobra
+L 0x2153 b_inserta_puntos  El numero y "pointo"
+D 0x215D 0x2163 t_puntos_b  "Pointo"
+L 0x2163 b_inserta_danio  "Dameji"
+D 0x216A 0x2171 t_danio_b  "Dameji"
+L 0x2171 b_inserta_kujaku  "Kujaku"
+D 0x2178 0x2180 t_kujaku_b  "Kujaku"
+L 0x2180 b_inserta_enemigo  El nombre del enemigo
+L 0x2187 b_inserta  Apunta por donde iba
+L 0x2198 b_texto_borra_y_acaba  Borra y acaba
+L 0x219B b_texto_hecho  Acaba
+L 0x21A0 b_texto_sigue_solo  04h: un segundo, y ventana nueva
+L 0x21B8 b_escribe_letra  Pinta una letra y avanza
+L 0x21CB b_escribe_letra_pinta  Que casilla le toca
+L 0x21EA b_escribe_marca  Las rayitas, encima de la anterior
+L 0x21FB b_escribe_letra_ya  La pinta
+L 0x220E b_lee_texto  El siguiente byte
+L 0x2217 b_sitio_renglon  La altura del renglon
+D 0x2228 0x2230 t_renglones_b  Las ocho alturas
+D 0x2230 0x2330 t_letras_b  Que casilla es cada letra
+L 0x2330 b_menu  Turno de los menus
+L 0x2374 b_menu_renglon  Donde va este renglon
+L 0x238D b_menu_letra  La letra que toca
+L 0x23C1 b_menu_letra_pinta  La pinta
+L 0x23D7 b_menu_renglon_fin  Renglon siguiente
+L 0x23F4 b_menu_escrito  Se acabo
+L 0x2406 b_menu_cursor  El cursor
+D 0x2416 0x2426 t_menu_renglones_b  X e Y de cada renglon
+L 0x2426 b_menu_elige  El cursor y los botones
+L 0x247E b_menu_ultimo  Al ultimo
+L 0x2484 b_menu_pon_cursor  Lo pinta
+L 0x2493 b_menu_aceptado  Elegido
+L 0x24B1 b_menu_cancelado  Segundo boton
+L 0x24C4 b_sitio_cursor  A que altura va
+D 0x24D4 0x24E4 t_cursor_b  X e Y del cursor
+L 0x24E4 b_menu_borra  Borra los renglones
+L 0x24E6 b_menu_borra_fila  Una fila mas
+L 0x2502 b_menu_borrado  Hecho
+D 0x2507 0x250A t_cursor_mueve_b  Nada, arriba y abajo
+D 0x250A 0x2515 t_menu_vacio_b  Once espacios
+D 0x2515 0x2715 s_batalla  Los dibujos de los sprites: 16 x 16, 32 bytes cada uno
+D 0x2715 0x2815 c_batalla  Sus colores de linea
+F 0x2515 32
+F 0x2715 16

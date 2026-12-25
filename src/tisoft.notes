@@ -1,0 +1,335 @@
+# Notas a mano de TISOFT.COM
+B 0x1000 ===== El titulo =====
+L 0x1000 titulo  Un turno del titulo
+L 0x1017 titulo_turno  Si se aprieta el boton antes de tiempo, salta la presentacion
+C 0x1017 las letras, de la tanda 4
+L 0x1026 titulo_paso  Descuenta la espera, o da el paso que toca
+L 0x1032 titulo_salta  Por la tabla
+D 0x1042 0x105E t_pasos  Los catorce pasos
+L 0x105E t_acaba  Paso 13: a la etapa 1
+L 0x1078 t_empieza  Paso 0: el templo de noche
+L 0x109D t_rayo_1  Paso 1: el primer rayo, con su ruido
+L 0x10B3 t_rayo_1_espera  Paso 2: hasta que acabe
+L 0x10B9 t_oscuro  Otra vez de noche; 200 cuadros
+L 0x10C7 t_rayo_2  Paso 3: el segundo
+L 0x10DD t_rayo_2_espera  Paso 4
+L 0x10E6 t_arde  Paso 5: el templo en llamas
+L 0x1100 t_llamas  Paso 6: veinte dibujos de las llamas, uno cada cinco cuadros
+D 0x1120 0x1140 t_llamas_orden  En que orden salen los tres dibujos
+L 0x1140 llama_1  El primero
+L 0x1147 llama_2  El segundo
+L 0x114E llama_3  El tercero
+L 0x1155 llamas_fin  Ya estan los veinte
+L 0x1159 t_letrero  Paso 7: el nombre, "PUSH START" y los derechos; la musica 0
+L 0x1179 t_boton  Paso 8: espera el boton
+L 0x1181 t_boton_ya  Siguiente
+L 0x1185 t_velocidad  Paso 9: "Velocidad de los mensajes: Normal / Rapido"
+L 0x11A3 t_velocidad_elige  Paso 10: elige, y mira si se hace el truco de las teclas
+L 0x11B1 t_velocidad_ya  DEPRISA vale 0 con "Normal" y FFh con "Rapido"
+L 0x11C4 t_partida  Paso 11: "Empezar / Continuar"
+L 0x11D7 t_partida_elige  Paso 12: elige
+L 0x11E2 t_partida_ya  1: continuar
+L 0x11F1 salta_presentacion  Con el boton, al letrero
+L 0x121E borra_letreros  Las tres lineas de abajo, con la hierba
+L 0x1230 borra_letreros_sale  Hecho
+L 0x1231 mueve_flecha  Arriba o abajo: cambia entre las dos
+L 0x123A mueve_flecha_ya  La cambia
+L 0x1242 pinta_flecha  La flecha, en la que toca
+L 0x125A pinta_flecha_abajo  En la de abajo
+L 0x126B paleta  Una de las cinco paletas
+D 0x1278 0x1282 t_paletas  Sus rutinas
+L 0x1282 paleta_noche  La noche, entera
+L 0x1290 paleta_rayo_1  Colores 11 a 13
+L 0x129E paleta_rayo_2  Colores 8 a 10
+L 0x12AC paleta_llamas  Colores 8 a 13
+L 0x12BA paleta_letras  Colores 2 y 3
+L 0x12C8 paleta_pon  Al VDP
+D 0x12CF 0x12FF p_noche  Dieciseis colores a tres bytes
+D 0x12FF 0x1308 p_rayo  Tres colores
+D 0x1308 0x131A p_llamas  Seis
+D 0x131A 0x1320 p_letras  Dos
+L 0x1320 pinta_rectangulo  Un rectangulo de casillas: ancho, alto, sitio y los numeros
+L 0x1329 pinta_rectangulo_fila  Una fila mas
+L 0x1342 siguiente_paso  El paso que viene, sin espera
+L 0x134D siguiente_paso_ya  Lo apunta
+L 0x1352 pinta_fondo  La pantalla: 32 x 27 casillas
+L 0x1364 pinta_fondo_fila  Una fila mas
+L 0x1366 pinta_fondo_casilla  Una casilla mas
+D 0x139D 0x16FD m_templo  El templo, el camino y el bosque: 27 filas de 32 casillas
+F 0x139D 32
+D 0x16FD 0x176D r_llamas_1  Las llamas, primer dibujo: 12 x 9
+D 0x176D 0x1795 r_llamas_2  El segundo: 6 x 6
+D 0x1795 0x17BD r_llamas_3  El tercero: 6 x 6
+D 0x17BD 0x18C1 r_kujakuou  "Kujaku Ou", con sus tres circulos: 32 x 8
+F 0x17BD 4,32
+D 0x18C1 0x18CF r_hierba_1  La hierba de debajo de "PUSH START"
+D 0x18CF 0x18E9 r_hierba_2  La de la linea de los derechos
+D 0x18E9 0x190B r_hierba_3  La de la ultima
+D 0x190B 0x1919 r_push_start  "PUSH START"
+D 0x1919 0x1932 r_derechos  "(c) Ogino Makoto - Shueisha 1988"
+D 0x1932 0x1954 r_presenta  "PRESENTED BY PONY CANYON INC."
+D 0x1954 0x1962 r_velocidad  "Messeji supido"
+D 0x1962 0x196A r_normal  "Futsu" (normal), con la flecha
+D 0x196A 0x1972 r_rapido  "Hayai" (rapido)
+D 0x1972 0x197B r_empezar  "Hajimete" (la primera vez), con la flecha
+D 0x197B 0x1983 r_continuar  "Tsuzuki" (continuar)
+B 0x1983 ===== El truco: tres combinaciones de teclas seguidas en la eleccion de la velocidad llevan al final del juego =====
+L 0x1983 truco  Espera la primera, la segunda o la tercera
+C 0x1991 41h: F1 y arriba, a la vez
+L 0x199A truco_2  2Fh: GRAPH y las cuatro flechas, a la vez
+L 0x19A6 truco_3  62h: F1, GRAPH y abajo, a la vez
+C 0x19AC la etapa 10: el final
+# --- lo de aqui abajo lo escribe tools/anota.py: no tocar a mano ---
+C 0x1000 EN_MARCHA: la etapa ya ha empezado
+C 0x1003 vale 0?
+C 0x1007 0, para ESPERA
+C 0x1009 ESPERA, en cuadros
+C 0x100C OPCION, o por que dibujo va
+C 0x100F PASO
+C 0x1012 1, para EN_MARCHA
+C 0x1014 EN_MARCHA: la etapa ya ha empezado
+C 0x1019 TANDA: de que 256 casillas
+C 0x101C PASO
+C 0x101F vale 7?
+C 0x1023 Con el boton, al letrero
+C 0x1026 ESPERA, en cuadros
+C 0x1029 vale 0?
+C 0x102D uno menos
+C 0x102E ESPERA, en cuadros
+C 0x1032 PASO
+C 0x1035 dos bytes por entrada
+C 0x1037 el numero, en 16 bits
+C 0x1039 Los catorce pasos
+C 0x103C la entrada que toca
+C 0x1040 la direccion de la tabla
+C 0x1041 a la rutina de la tabla
+C 0x105E p_apaga: Apaga la pantalla
+C 0x1061 p_calla: Calla
+C 0x1064 p_borra_pantalla: Borra la pantalla
+C 0x1067 1, para ETAPA
+C 0x1069 ETAPA
+C 0x106C 0, para CARGADA
+C 0x106E CARGADA: la etapa esta en memoria
+C 0x1071 EN_MARCHA: la etapa ya ha empezado
+C 0x1074 sin uso conocido
+C 0x1078 p_apaga: Apaga la pantalla
+C 0x107B las casillas: El templo, el camino
+C 0x107E La pantalla
+C 0x1081 cual
+C 0x1083 Una de las cinco paletas
+C 0x1086 p_enciende: Enciende la pantalla
+C 0x1089 0, para RAYO
+C 0x108B RAYO: en marcha
+C 0x108E cual
+C 0x1091 su cuenta
+C 0x1094 El paso que viene, sin espera
+C 0x1097 100, para ESPERA
+C 0x1099 ESPERA, en cuadros
+C 0x109D el ruido
+C 0x109F p_ruido: Ruido A
+C 0x10A2 1, para RAYO
+C 0x10A4 RAYO: en marcha
+C 0x10A7 cual
+C 0x10AA 0, para su cuenta
+C 0x10AC su cuenta
+C 0x10AF El paso que viene, sin espera
+C 0x10B3 RAYO: en marcha
+C 0x10B6 vale 1?
+C 0x10B9 cual
+C 0x10BB Una de las cinco paletas
+C 0x10BE El paso que viene, sin espera
+C 0x10C1 200, para ESPERA
+C 0x10C3 ESPERA, en cuadros
+C 0x10C7 el ruido
+C 0x10C9 p_ruido: Ruido A
+C 0x10CC 1, para RAYO
+C 0x10CE RAYO: en marcha
+C 0x10D1 0, para cual
+C 0x10D3 cual
+C 0x10D6 su cuenta
+C 0x10D9 El paso que viene, sin espera
+C 0x10DD RAYO: en marcha
+C 0x10E0 vale 1?
+C 0x10E6 el rectangulo: "Kujaku Ou", con sus tres circulos
+C 0x10E9 Un rectangulo de casillas
+C 0x10EC el rectangulo: Las llamas, primer dibujo
+C 0x10EF Un rectangulo de casillas
+C 0x10F2 cual
+C 0x10F4 Una de las cinco paletas
+C 0x10F7 El paso que viene, sin espera
+C 0x10FA 10, para ESPERA
+C 0x10FC ESPERA, en cuadros
+C 0x1100 5, para ESPERA
+C 0x1102 ESPERA, en cuadros
+C 0x1105 OPCION, o por que dibujo va
+C 0x1108 uno mas
+C 0x1109 OPCION, o por que dibujo va
+C 0x1113 dos bytes por entrada
+C 0x1115 el numero, en 16 bits
+C 0x1117 En que orden salen los tres dibujos
+C 0x111A la entrada que toca
+C 0x111E la direccion de la tabla
+C 0x111F a la rutina de la tabla
+C 0x1140 el rectangulo: Las llamas, primer dibujo
+C 0x1143 Un rectangulo de casillas
+C 0x1147 el rectangulo: El segundo
+C 0x114A Un rectangulo de casillas
+C 0x114E el rectangulo: El tercero
+C 0x1151 Un rectangulo de casillas
+C 0x1155 El paso que viene, sin espera
+C 0x1159 cual
+C 0x115B Una de las cinco paletas
+C 0x115E la musica
+C 0x1160 p_musica: Musica A
+C 0x1163 el rectangulo: "PUSH START"
+C 0x1166 Un rectangulo de casillas
+C 0x1169 el rectangulo: "
+C 0x116C Un rectangulo de casillas
+C 0x116F el rectangulo: "PRESENTED BY PONY CANYON INC
+C 0x1172 Un rectangulo de casillas
+C 0x1175 El paso que viene, sin espera
+C 0x1179 PULSADOS: lo que se acaba de apretar
+C 0x117C el primer boton
+C 0x1181 El paso que viene, sin espera
+C 0x1185 Las tres lineas de abajo, con la hierba
+C 0x1188 el rectangulo: "Messeji supido"
+C 0x118B Un rectangulo de casillas
+C 0x118E el rectangulo: "Futsu"
+C 0x1191 Un rectangulo de casillas
+C 0x1194 el rectangulo: "Hayai"
+C 0x1197 Un rectangulo de casillas
+C 0x119A 0, para TRUCO
+C 0x119C TRUCO: cuantas van
+C 0x119F El paso que viene, sin espera
+C 0x11A3 Arriba o abajo
+C 0x11A6 Espera la primera, la segunda o la tercera
+C 0x11A9 PULSADOS: lo que se acaba de apretar
+C 0x11AC el primer boton
+C 0x11B1 OPCION, o por que dibujo va
+C 0x11B8 DEPRISA: los mensajes, el doble de rapidos
+C 0x11BB El paso que viene, sin espera
+C 0x11BE 30, para ESPERA
+C 0x11C0 ESPERA, en cuadros
+C 0x11C4 Las tres lineas de abajo, con la hierba
+C 0x11C7 el rectangulo: "Hajimete"
+C 0x11CA Un rectangulo de casillas
+C 0x11CD el rectangulo: "Tsuzuki"
+C 0x11D0 Un rectangulo de casillas
+C 0x11D3 El paso que viene, sin espera
+C 0x11D7 Arriba o abajo
+C 0x11DA PULSADOS: lo que se acaba de apretar
+C 0x11DD el primer boton
+C 0x11E2 OPCION, o por que dibujo va
+C 0x11E5 CONTINUAR: se ha elegido la partida guardada
+C 0x11E8 El paso que viene, sin espera
+C 0x11EB 30, para ESPERA
+C 0x11ED ESPERA, en cuadros
+C 0x11F1 BOTONES: lo que hay apretado
+C 0x11F7 0, para RAYO
+C 0x11F9 RAYO: en marcha
+C 0x11FC cual
+C 0x11FF su cuenta
+C 0x1202 el rectangulo: "Kujaku Ou", con sus tres circulos
+C 0x1205 Un rectangulo de casillas
+C 0x1208 el rectangulo: Las llamas, primer dibujo
+C 0x120B Un rectangulo de casillas
+C 0x120E cual
+C 0x1210 Una de las cinco paletas
+C 0x1213 0, para ESPERA
+C 0x1215 ESPERA, en cuadros
+C 0x1218 7, para PASO
+C 0x121A PASO
+C 0x121E el rectangulo: La hierba de debajo de "PUSH START"
+C 0x1221 Un rectangulo de casillas
+C 0x1224 el rectangulo: La de la linea de los derechos
+C 0x1227 Un rectangulo de casillas
+C 0x122A el rectangulo: La de la ultima
+C 0x122D Un rectangulo de casillas
+C 0x1231 PULSADOS: lo que se acaba de apretar
+C 0x1234 arriba o abajo
+C 0x123A OPCION, o por que dibujo va
+C 0x123F OPCION, o por que dibujo va
+C 0x1242 OPCION, o por que dibujo va
+C 0x1245 vale 1?
+C 0x1249 donde
+C 0x124C la casilla 245
+C 0x124E p_pinta_casilla: La casilla A en HL
+C 0x1251 donde
+C 0x1254 la casilla 244
+C 0x1256 p_pinta_casilla: La casilla A en HL
+C 0x125A donde
+C 0x125D la casilla 244
+C 0x125F p_pinta_casilla: La casilla A en HL
+C 0x1262 donde
+C 0x1265 la casilla 245
+C 0x1267 p_pinta_casilla: La casilla A en HL
+C 0x126B dos bytes por entrada
+C 0x126D el numero, en 16 bits
+C 0x126F Sus rutinas
+C 0x1272 la entrada que toca
+C 0x1276 la direccion de la tabla
+C 0x1277 a la rutina de la tabla
+C 0x1282 Dieciseis colores a tres bytes
+C 0x1285 la paleta que se esta preparando
+C 0x128B la copia
+C 0x1290 Tres colores
+C 0x1293 su color 11
+C 0x1299 la copia
+C 0x129E Tres colores
+C 0x12A1 su color 8
+C 0x12A7 la copia
+C 0x12AC Seis
+C 0x12AF su color 8
+C 0x12B5 la copia
+C 0x12BA Dos
+C 0x12BD su color 2
+C 0x12C3 la copia
+C 0x12C8 la paleta
+C 0x12CB p_paleta_3: Paleta de 16 colores a tres bytes
+C 0x132C p_pinta_fila: B casillas de DE en HL
+C 0x1332 el numero, en 16 bits
+C 0x1334 la entrada que toca
+C 0x1338 ocho lineas mas abajo: una fila de casillas
+C 0x133B la entrada que toca
+C 0x1342 0, para ESPERA
+C 0x1344 ESPERA, en cuadros
+C 0x1347 OPCION, o por que dibujo va
+C 0x134A PASO
+C 0x134D uno mas
+C 0x134E PASO
+C 0x1352 para principio de la fila
+C 0x1355 principio de la fila
+C 0x1358 a donde va la casilla
+C 0x135B que casilla de la lista
+C 0x135E la lista de casillas
+C 0x1366 la lista de casillas
+C 0x136A donde
+C 0x136D la entrada que toca
+C 0x136E la casilla
+C 0x136F donde
+C 0x1373 p_pinta_casilla: La casilla A en HL
+C 0x1377 a donde va la casilla
+C 0x137A el numero, en 16 bits
+C 0x137F a donde va la casilla
+C 0x1382 que casilla de la lista
+C 0x1386 que casilla de la lista
+C 0x1389 hasta acabar
+C 0x138B principio de la fila
+C 0x138E ocho lineas mas abajo: una fila de casillas
+C 0x1391 la entrada que toca
+C 0x1392 principio de la fila
+C 0x1395 a donde va la casilla
+C 0x1983 TRUCO: cuantas van
+C 0x1986 vale 1?
+C 0x198E BOTONES: lo que hay apretado
+C 0x1994 1, para TRUCO
+C 0x1996 TRUCO: cuantas van
+C 0x199A BOTONES: lo que hay apretado
+C 0x19A0 2, para TRUCO
+C 0x19A2 TRUCO: cuantas van
+C 0x19A6 BOTONES: lo que hay apretado
+C 0x19AE ETAPA
+C 0x19B1 0, para CARGADA
+C 0x19B3 CARGADA: la etapa esta en memoria
+C 0x19B6 EN_MARCHA: la etapa ya ha empezado
+C 0x19B9 sin uso conocido
